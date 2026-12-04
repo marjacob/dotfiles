@@ -18,9 +18,13 @@
 		"cpu",
 		"memory",
 		"temperature",
+{{- if or (ne .chezmoi.os "linux") (glob "/sys/class/backlight/*") }}
 		"backlight",
+{{- end }}
 		"keyboard-state",
+{{- if or (ne .chezmoi.os "linux") (glob "/sys/class/power_supply/BAT*") }}
 		"battery",
+{{- end }}
 		"clock",
 		"tray",
 		"custom/power"
