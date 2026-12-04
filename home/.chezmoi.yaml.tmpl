@@ -15,6 +15,12 @@
 	"/S" -}}
 {{- end -}}
 
+{{/* Desktops lock after an hour by default. */}}
+{{- $idleLock := 300 -}}
+{{- if not (glob "/sys/class/power_supply/BAT*") -}}
+{{-   $idleLock = 3600 -}}
+{{- end -}}
+
 {{/* Select a standard font if $fontName is unavailable. */}}
 {{- if not (contains $fontName $fontList) -}}
 {{-   if eq .chezmoi.os "darwin" -}}
@@ -42,6 +48,8 @@ data:
       x: 132
       y: 43
 {{- if eq .chezmoi.os "linux" }}
+  idle:
+    lock: {{ $idleLock }}
   xkb:
     layout: en_NO
 {{- end }}

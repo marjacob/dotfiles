@@ -1,7 +1,9 @@
-# This will lock your screen after 300 seconds of inactivity, then turn off
-# your displays after another 300 seconds, and turn your screens back on when
-# resumed. It will also lock your screen before your computer goes to sleep.
+{{- $lock := dig "idle" "lock" 300 . -}}
+
+# Lock the screen after the idle time below and turn the displays off 300
+# seconds later. Turn them back on when resumed and lock the screen before the
+# computer goes to sleep.
 exec swayidle -w \
-	timeout 300 "$lockscreen" \
-	timeout 600 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
+	timeout {{ $lock }} "$lockscreen" \
+	timeout {{ add $lock 300 }} 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
 	before-sleep "$lockscreen"
