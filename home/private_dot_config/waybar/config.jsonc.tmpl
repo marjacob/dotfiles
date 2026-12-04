@@ -30,6 +30,17 @@
 		"custom/power"
 	],
 
+{{- if and (eq .chezmoi.os "linux")
+	(not (stat "/sys/class/thermal/thermal_zone0"))
+	(stat "/sys/devices/pci0000:00/0000:00:18.3/hwmon") }}
+
+	// Without a thermal zone the AMD CPU sensor is read through hwmon.
+	"temperature": {
+		"hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+		"input-filename": "temp1_input"
+	},
+{{- end }}
+
 	// Hidden while no player runs. Click to play or pause.
 	"mpris": {
 		"format": "{status_icon} {dynamic}",
