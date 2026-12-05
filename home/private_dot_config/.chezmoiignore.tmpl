@@ -20,3 +20,7 @@ waybar/
 xdg-desktop-portal/
 xkb/
 {{- end }}
+
+{{- if or (ne .chezmoi.os "linux") (not (lookPath "bcompare")) }}
+bcompare5/
+{{- end }}
