@@ -46,7 +46,8 @@ window#waybar {
 #power-profiles-daemon.power-saver,
 #keyboard-state,
 #mpris,
-#custom-power {
+#custom-power,
+#custom-updates {
 	background: transparent;
 	color: #ebdbb2;
 }
@@ -83,7 +84,8 @@ window#waybar {
 	margin: 3px 0;
 }
 
-/* Void leaves the power button without the padding the other modules get. */
-#custom-power {
+/* Void leaves custom modules without the padding that its own modules get. */
+#custom-power,
+#custom-updates {
 	padding: 0 10px;
 }
