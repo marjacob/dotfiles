@@ -6,7 +6,7 @@ umask 077
 
 declare -r blur_timeout=3
 declare -rx branding="${HOME}/.branding.svg"
-declare -rx screen_blur=20
+declare -rx screen_blur=30
 declare -rx shadow_blur=10
 declare -rx shadow_offset=4
 declare -rx shadow_opacity=0.5
@@ -65,16 +65,15 @@ EOF
 blur_output() {
   local -r logo="${workdir}/$1.logo.png"
   local -r raw="${workdir}/$1.raw.jpg"
+  local -r scale="$(output_scale "$1")"
   local -r tmp="${workdir}/$1.tmp.png"
 
-  local filter="boxblur=luma_radius=${screen_blur}:luma_power=2"
+  local filter="boxblur=luma_radius=${screen_blur}*${scale}:luma_power=2"
   local -a inputs=(-i "${raw}")
 
   grim -o "$1" -t jpeg -q 1 "${raw}" || return
 
   if [[ -r "${branding}" ]]; then
-    local -r scale="$(output_scale "$1")"
-
     # A broken logo leaves the screenshot blurred without it.
     if rsvg-convert --output "${logo}" --zoom "${scale}" "${branding}"; then
       filter="$(branding_filter "${scale}" "${filter}")"
