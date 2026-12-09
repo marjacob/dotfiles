@@ -1,0 +1,12 @@
+{{- /* Remove the launcher unless KeePass is installed. */ -}}
+{{- $exe := "/opt/keepass/KeePass.exe" -}}
+{{- if stat $exe -}}
+#!/bin/sh
+
+set -o errexit
+set -o nounset
+
+# Mono workaround 1613 makes KeePass copy through xsel because its own clipboard
+# code loses the selection to the Xwayland bridge under Sway.
+exec mono {{ $exe | squote }} -wa-enable:1613 "$@"
+{{  end -}}
