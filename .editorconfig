@@ -14,7 +14,7 @@ indent_style = space
 indent_size = 2
 indent_style = space
 
-[{*.sh,.profile,home/private_dot_local/bin/*}]
+[{*.sh,*.sh.tmpl,dot_{bash_profile,bashrc,profile,zshrc}.tmpl,executable_*}]
 binary_next_line = true
 indent_size = 2
 indent_style = space
