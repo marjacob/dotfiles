@@ -1,0 +1,277 @@
+---
+name: shell
+description: >
+  Apply this skill whenever writing, reviewing or editing a shell script: a
+  file with an sh or bash shebang, a *.sh file, a script in ~/.local/bin, a
+  cron job, a CI task script, or a shell snippet meant to be saved. Covers
+  sh versus bash, shebangs, shell options, shfmt house style, quoting,
+  variables, functions, messages and exit codes, command-line options, and
+  checking with shfmt and shellcheck.
+---
+
+# Shell Scripts
+
+---
+
+## Shell and Shebang
+
+- **POSIX sh by default.** Use bash only when the script genuinely needs a
+  bash feature, such as arrays.
+- **Shebang:** `#!/bin/sh` for sh, `#!/usr/bin/env bash` for bash. `/bin/sh`
+  is always there; bash lives in different places (Homebrew, NixOS).
+- **Options,** always spelled out, never `set -eu`:
+
+  ```sh
+  set -o errexit
+  set -o nounset
+  ```
+
+  In bash, strict mode adds `set -o pipefail`.
+
+- A command expected to fail is handled where it runs, with `if !` or
+  `|| true`, so errexit stays on.
+
+---
+
+## Formatting
+
+The house style is:
+
+```sh
+shfmt -bn -ci -i=2 -s -sr
+```
+
+Two spaces, indented `case` branches, `&&` and `||` starting the continued
+line, simplified code, and a space after redirections (`> "${file}"`).
+Always pass the flags: without them, shfmt follows `.editorconfig`, and a
+repository whose default is tabs turns the script into tabs.
+
+Lines stay within 80 columns.
+
+A blank line separates a compound command (`if`, `for`, `while`, `case`)
+from the statements before and after it, unless it opens or closes the
+enclosing block.
+
+---
+
+## Variables
+
+- **Braces on named variables, always quoted:** `"${name}"`. Positional and
+  special parameters stay bare: `$1`, `$#`, `"$@"`.
+- **Upper case is reserved for the environment:** variables the user is
+  expected to provide or change (`FFMPEG`, `OUTPUT`, `BITRATE`), and
+  standard ones (`HOME`, `TMPDIR`, `XDG_CONFIG_HOME`). Everything the script
+  defines for itself is lower case, constants included.
+- **Constants:** `readonly` in sh, `declare -r` in bash
+  (`readonly list="${work}/concat.txt"`).
+- **In bash, declare what a variable is** when it matters: `declare -a` for
+  an array, `declare -A` for an associative array, `declare -i` for an
+  integer. Inside a function, `declare` also makes the variable local.
+- **The main tools a script is built around** get an upper-case override
+  with a default, and are listed under "Environment:" in the help with any
+  other variable the user may set. Common utilities (`sed`, `awk`, `grep`)
+  are called directly.
+
+  ```sh
+  readonly FFMPEG="${FFMPEG:-ffmpeg}"
+  ```
+
+- **No `local` in sh:** POSIX does not define it, and shellcheck warns
+  (SC3043). Give function variables names that cannot clash, or make the
+  function a subshell, `name() ( … )`, when it must not touch the caller's
+  variables.
+
+---
+
+## Functions
+
+Every function has a comment: a one-line summary, then one line per
+argument.
+
+```sh
+# Get audio bitrate in bits per second.
+# $1: Path to MP3 file.
+gauge() {
+```
+
+`# $@:` describes all arguments at once. Names are `snake_case`.
+
+---
+
+## Output, Messages and Exit Codes
+
+- **Always `printf`, never `echo`:** `echo` handles `-n` and backslashes
+  differently between shells.
+- **Messages go to stderr** as the program name, a colon and a capitalised
+  message:
+
+  ```sh
+  printf '%s: Cannot find %s\n' "${0##*/}" "${MAGICK}" >&2
+  ```
+
+- **Exit codes:** 0 for success, 1 for failure, 2 for misuse (an unknown
+  option, a missing argument).
+
+---
+
+## Command-Line Options
+
+A script that takes options has:
+
+- a `usage()` here-doc with `Usage:`, a description, `Options:` and, when
+  tools can be overridden, `Environment:`
+- `-h` and `--help`, plus a long form for every option
+- a `case` loop over the arguments that honours `--`, and exits 2 with a
+  message on anything it does not know
+
+A script without options needs none of this.
+
+---
+
+## Patterns
+
+- **Temporary files** are made with `mktemp` and removed by a trap:
+
+  ```sh
+  if work="$(mktemp -d "${TMPDIR:-/tmp}/m4b.XXXXXX")"; then
+    trap 'rm -rf -- "${work}"' EXIT
+  else
+    exit 1
+  fi
+  ```
+
+- **A fallback for a command that may fail:**
+
+  ```sh
+  if ! branch="$("${GIT}" symbolic-ref --short HEAD 2> /dev/null)"; then
+    branch="HEAD"
+  fi
+  ```
+
+- **Whether a command exists:** `command -v name > /dev/null 2>&1`, never
+  `which`.
+- **Argument lists in sh,** which has no arrays, are built with `set --`.
+  In bash, use a `declare -a` array instead:
+
+  ```sh
+  set -- -hide_banner -i "${list}"
+
+  if [ -n "${cover}" ]; then
+    set -- "$@" -i "${cover}"
+  fi
+
+  "${FFMPEG}" "$@"
+  ```
+
+- **`--` before file operands** for tools that accept it (`rm`, `ln`,
+  `cat`), so a name starting with `-` is not read as an option.
+- **The last command** is run with `exec` when nothing follows it.
+
+---
+
+## Checking
+
+Every script passes both, with no findings:
+
+```sh
+shfmt -bn -ci -i=2 -s -sr -d script
+shellcheck script
+```
+
+- A `# shellcheck disable=SCxxxx` goes on the one line that needs it, with
+  a comment above saying why.
+- A chezmoi template script cannot be checked as it is stored, because its
+  template code is not shell. Check what it renders to instead:
+
+  ```sh
+  chezmoi cat ~/.local/bin/hiew | shellcheck -s sh -
+  ```
+
+---
+
+## Example
+
+```sh
+#!/bin/sh
+
+# Write a thumbnail of each image given, beside the original.
+
+set -o errexit
+set -o nounset
+
+readonly MAGICK="${MAGICK:-magick}"
+
+# Print usage information.
+usage() {
+  cat << EOF
+Usage: ${0##*/} [options] FILE...
+
+Write a thumbnail of each image beside it, as NAME.thumb.jpg.
+
+Options:
+  -h, --help        Print this help and exit.
+  -s, --size SIZE   Longest side in pixels (default: 256).
+
+Environment:
+  MAGICK  ImageMagick binary (default: magick).
+EOF
+}
+
+# Get the thumbnail path for an image.
+# $1: Path to the image.
+thumbnail_path() {
+  printf '%s.thumb.jpg' "${1%.*}"
+}
+
+size=256
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -s | --size)
+      if [ "$#" -lt 2 ]; then
+        printf '%s: Missing a value for %s\n' "${0##*/}" "$1" >&2
+        exit 2
+      fi
+
+      size="$2"
+      shift
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      printf '%s: Unknown option %s\n' "${0##*/}" "$1" >&2
+      exit 2
+      ;;
+    *) break ;;
+  esac
+
+  shift
+done
+
+if [ "$#" -eq 0 ]; then
+  usage >&2
+  exit 2
+fi
+
+if ! command -v "${MAGICK}" > /dev/null 2>&1; then
+  printf '%s: Cannot find %s\n' "${0##*/}" "${MAGICK}" >&2
+  exit 1
+fi
+
+for image in "$@"; do
+  output="$(thumbnail_path "${image}")"
+
+  # An existing thumbnail is kept; delete it to make a new one.
+  if [ -e "${output}" ]; then
+    continue
+  fi
+
+  "${MAGICK}" "${image}" -thumbnail "${size}x${size}>" "${output}"
+done
+```
