@@ -21,6 +21,12 @@
 {{-   $idleLock = 3600 -}}
 {{- end -}}
 
+{{/* macOS draws a point smaller than Linux and Windows do. */}}
+{{- $fontSize := 11 -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $fontSize = 13 -}}
+{{- end -}}
+
 {{/* Select a standard font if $fontName is unavailable. */}}
 {{- if not (contains $fontName $fontList) -}}
 {{-   if eq .chezmoi.os "darwin" -}}
@@ -39,7 +45,7 @@ data:
       y: 29
   font:
     name: {{ $fontName }}
-    size: 11
+    size: {{ $fontSize }}
   git:
     mail: marjacob@users.noreply.github.com
     user: marjacob
