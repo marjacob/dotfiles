@@ -26,8 +26,18 @@ Language and toolchain
   published. Use its features freely, without guards or an older fallback.
   Today that is C23 (`-std=c2x` where the compiler still needs it).
 - **Compilers**: clang first, GCC and mingw-w64 alongside. Windows builds
-  cross-compile with clang against the native WinSDK in `${WINSYSROOT}`.
-  Do not write for `cl.exe`.
+  cross-compile with clang against the native WinSDK in `${WINSYSROOT}`,
+  and the `make` skill has the details. Do not write for `cl.exe`.
+
+  ```sh
+  clang \
+    --target=x86_64-pc-windows-msvc \
+    -Xmicrosoft-windows-sys-root "${WINSYSROOT}" \
+    -fuse-ld=lld \
+    -o hello.exe \
+    hello.c
+  ```
+
 - **Warnings are errors**: build with `-Wall -Wextra -Wpedantic -Werror`.
 - **Link statically** in most cases, the C runtime included.
 - **Windows means the MSVC CRT**: it has no POSIX. Keep calls such as
