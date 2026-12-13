@@ -1,5 +1,12 @@
-#!/bin/bash
-set -euo pipefail
+#!/usr/bin/env bash
+
+# Lock the screen with swaylock, over a blurred screenshot of each display.
+# Bash, because the displays are blurred in parallel by exported functions.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
 IFS=$'\n\t'
 
 umask 077
@@ -14,10 +21,11 @@ declare -rx shadow_opacity=0.5
 declare -a background=()
 declare -a outputs=()
 
+# Check whether the screen is already locked.
 # swaylock inherits the lock and holds it until the screen unlocks.
 # Only a held lock counts, so a missing flock never prevents locking.
 already_locked() {
-  if [[ -z "${XDG_RUNTIME_DIR:-}" ]]; then
+  if [[ -z ${XDG_RUNTIME_DIR:-} ]]; then
     return 1
   fi
 
@@ -26,28 +34,30 @@ already_locked() {
   (($? == 75))
 }
 
+# Print the active outputs, or nothing while any of them is powered off.
 # A display that is powered off never delivers a frame to capture.
 active_outputs() {
-  timeout 2 swaymsg -t get_outputs -r |
-    jq -r 'select(all(.[] | select(.active); .power))
+  timeout 2 swaymsg -t get_outputs -r \
+    | jq -r 'select(all(.[] | select(.active); .power))
       | .[] | select(.active) | .name'
 }
 
+# Print the scale of an output.
 # $1: Output name.
 output_scale() {
-  swaymsg -t get_outputs -r |
-    jq -r --arg name "$1" '.[] | select(.name == $name) | .scale'
+  swaymsg -t get_outputs -r \
+    | jq -r --arg name "$1" '.[] | select(.name == $name) | .scale'
 }
 
 # Center the logo with a shadow on top of the blurred screenshot.
 # $1: Output scale.
 # $2: Screen blur filter.
 branding_filter() {
-  local -r blur="${shadow_blur}*$1"
-  local -r offset="${shadow_offset}*$1"
+  declare -r blur="${shadow_blur}*$1"
+  declare -r offset="${shadow_offset}*$1"
 
   # Pad the logo so the blurred, offset shadow is not clipped.
-  local -r margin="(2*${blur}+${offset})"
+  declare -r margin="(2*${blur}+${offset})"
 
   cat << EOF
 [0] $2 [bg];
@@ -61,19 +71,22 @@ branding_filter() {
 EOF
 }
 
-# Rename only after every step succeeds so an unblurred screenshot never shows.
+# Write a blurred screenshot of an output to the work directory.
+# It is renamed into place only after every step succeeds, so an unblurred
+# screenshot never shows.
+# $1: Output name.
 blur_output() {
-  local -r logo="${workdir}/$1.logo.png"
-  local -r raw="${workdir}/$1.raw.jpg"
-  local -r scale="$(output_scale "$1")"
-  local -r tmp="${workdir}/$1.tmp.png"
+  declare -r logo="${workdir}/$1.logo.png"
+  declare -r raw="${workdir}/$1.raw.jpg"
+  declare -r scale="$(output_scale "$1")"
+  declare -r tmp="${workdir}/$1.tmp.png"
 
-  local filter="boxblur=luma_radius=${screen_blur}*${scale}:luma_power=2"
-  local -a inputs=(-i "${raw}")
+  declare filter="boxblur=luma_radius=${screen_blur}*${scale}:luma_power=2"
+  declare -a inputs=(-i "${raw}")
 
   grim -o "$1" -t jpeg -q 1 "${raw}" || return
 
-  if [[ -r "${branding}" ]]; then
+  if [[ -r ${branding} ]]; then
     # A broken logo leaves the screenshot blurred without it.
     if rsvg-convert --output "${logo}" --zoom "${scale}" "${branding}"; then
       filter="$(branding_filter "${scale}" "${filter}")"
@@ -88,8 +101,8 @@ blur_output() {
     "${inputs[@]}" \
     -loglevel error \
     -compression_level 1 \
-    -y "${tmp}" &&
-    mv -- "${tmp}" "${workdir}/$1.png"
+    -y "${tmp}" \
+    && mv -- "${tmp}" "${workdir}/$1.png"
 }
 
 # swayidle runs this again while the screen is already locked.
@@ -119,7 +132,9 @@ if ((${#outputs[@]})); then
     # shellcheck disable=SC2016
     timeout "${blur_timeout}" bash -c 'blur_output "$1"' _ "${output}" &
   done
+
   wait
+
   for output in "${outputs[@]}"; do
     if [[ -s "${workdir}/${output}.png" ]]; then
       background+=(--image "${output}:${workdir}/${output}.png")
