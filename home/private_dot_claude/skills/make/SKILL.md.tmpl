@@ -352,8 +352,9 @@ Cross-compiling to Windows
 
 Windows programs are built with LLVM's clang and lld against the native
 WinSDK, the way Visual Studio lays it out: `VC/Tools/MSVC/<version>` beside
-`Windows Kits/10`. `WINSYSROOT` points at it, and defaults to
-`~/.local/share/winsdk`. `cl.exe` is not used.
+`Windows Kits/10`. `WINSYSROOT` points at it. When it isn't set, the first
+of `~/.local/share/winsdk` and `/opt/winsdk` that exists is used, and make
+stops when there is none. `cl.exe` is not used.
 
 ```sh
 gmake CC="clang --target=x86_64-pc-windows-msvc"
@@ -380,7 +381,18 @@ include mk/platform.mk
 # clang for an msvc triple takes its headers and libraries from a WinSDK laid
 # out the way Visual Studio installs it, and links with lld, not link.exe.
 ifneq ($(findstring msvc,$(platform_triple)),)
-WINSYSROOT ?= $(HOME)/.local/share/winsdk
+# A WinSDK of the user's own comes before one shared by the whole machine.
+msvc_winsysroot_candidates := $(HOME)/.local/share/winsdk /opt/winsdk
+
+ifndef WINSYSROOT
+WINSYSROOT := $(firstword $(wildcard $(msvc_winsysroot_candidates)))
+
+ifeq ($(WINSYSROOT),)
+$(error No WinSDK in $(msvc_winsysroot_candidates))
+endif
+else ifeq ($(wildcard $(WINSYSROOT)),)
+$(error No WinSDK in $(WINSYSROOT))
+endif
 
 override TARGET_ARCH += -Xmicrosoft-windows-sys-root $(WINSYSROOT)
 override LDFLAGS     += -fuse-ld=lld
