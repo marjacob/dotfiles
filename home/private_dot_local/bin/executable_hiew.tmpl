@@ -10,8 +10,9 @@ readonly CX_BOTTLE
 
 readonly cx_base='/Applications/CrossOver.app'
 readonly cx_bin="${cx_base}/Contents/SharedSupport/CrossOver/bin"
-readonly WINE="${cx_bin}/wine"
-readonly drive_c="${HOME}/Library/Application Support/CrossOver/Bottles/${CX_BOTTLE}/drive_c"
+readonly WINE="${WINE:-${cx_bin}/wine}"
+readonly bottles="${HOME}/Library/Application Support/CrossOver/Bottles"
+readonly drive_c="${bottles}/${CX_BOTTLE}/drive_c"
 readonly user='crossover'
 {{- else -}}
 readonly WINE="${WINE:-wine}"
@@ -32,9 +33,11 @@ fi
 # Rewrite UNIX paths as Windows paths so that Hiew can open them.
 for argument in "$@"; do
   shift
+
   if [ -e "${argument}" ]; then
-    argument=$(WINEDEBUG=-all "${WINE}" winepath --windows -- "${argument}")
+    argument="$(WINEDEBUG=-all "${WINE}" winepath --windows -- "${argument}")"
   fi
+
   set -- "$@" "${argument}"
 done
 
