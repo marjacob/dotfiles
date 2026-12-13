@@ -1,5 +1,9 @@
-#!/usr/bin/env sh
+#!/bin/sh
 
+# Combine the MP3 files in the current directory into a chaptered m4b
+# audiobook.
+
+set -o errexit
 set -o nounset
 
 # Print usage information.
@@ -27,6 +31,7 @@ EOF
 
 dryrun=0
 edit=0
+
 for arg in "$@"; do
   case "${arg}" in
     -e | --edit) edit=1 ;;
@@ -36,7 +41,7 @@ for arg in "$@"; do
       ;;
     -n | --dry-run) dryrun=1 ;;
     *)
-      printf '%s: unknown option: %s\n' "${0##*/}" "${arg}" >&2
+      printf '%s: Unknown option %s\n' "${0##*/}" "${arg}" >&2
       exit 2
       ;;
   esac
@@ -74,8 +79,11 @@ escape() {
 # $1: Path to MP3 file.
 gauge() {
   for entry in stream=bit_rate format=bit_rate; do
-    rate="$("${FFPROBE}" -v error -select_streams a:0 \
-      -show_entries "${entry}" -of default=nk=1:nw=1 "$1")"
+    if ! rate="$("${FFPROBE}" -v error -select_streams a:0 \
+      -show_entries "${entry}" -of default=nk=1:nw=1 "$1")"; then
+      rate=''
+    fi
+
     case "${rate}" in
       '' | *[!0-9]*) ;;
       *)
@@ -114,6 +122,7 @@ clock() {
 
 # Embed a cover if one is sitting in the directory.
 cover=""
+
 for candidate in cover.jpg cover.jpeg cover.png folder.jpg; do
   if [ -e "${candidate}" ]; then
     cover="${candidate}"
@@ -123,9 +132,13 @@ done
 
 # Find the author from the first file that carries one.
 author=""
+
 for file in *.mp3; do
   if [ -e "${file}" ]; then
-    author="$(probe format_tags=artist "${file}")"
+    if ! author="$(probe format_tags=artist "${file}")"; then
+      author=''
+    fi
+
     if [ -n "${author}" ]; then
       break
     fi
@@ -141,6 +154,7 @@ tag="$(escape "${book}")"
     "album=${tag}" \
     'genre=Audiobook' \
     "title=${tag}"
+
   if [ -n "${author}" ]; then
     printf 'artist=%s\n' "$(escape "${author}")"
   fi
@@ -152,26 +166,34 @@ offset=0
 
 for file in *.mp3; do
   if [ -e "${file}" ]; then
-    printf '%s: scanning %s' "${0##*/}" "${file}" >&2
+    printf '%s: Scanning %s' "${0##*/}" "${file}" >&2
 
     # Track the loudest source bitrate so we don't encode below it.
     rate="$(gauge "${file}")"
+
     if [ -n "${rate}" ] && [ "${rate}" -gt "${maxrate}" ]; then
       maxrate="${rate}"
     fi
 
-    # Point the demuxer at a safe-named symlink instead of escaping the original.
+    # Point the demuxer at a safe-named symlink, not the escaped original.
     link="$(printf '%s/%05d.mp3' "${work}" "${index}")"
     ln -s -- "${PWD}/${file}" "${link}"
     printf "file '%s'\n" "${link}" >> "${list}"
     index=$((index + 1))
 
     # Advance the running offset by this file's length, in milliseconds.
-    duration="$(probe format=duration "${file}")"
-    milliseconds="$(awk -v d="${duration:-0}" 'BEGIN { printf "%d", d * 1000 }')"
+    if ! duration="$(probe format=duration "${file}")"; then
+      duration=''
+    fi
+
+    milliseconds="$(awk -v d="${duration:-0}" \
+      'BEGIN { printf "%d", d * 1000 }')"
     start="${offset}"
     offset="$((offset + milliseconds))"
-    title="$(probe format_tags=title "${file}")"
+
+    if ! title="$(probe format_tags=title "${file}")"; then
+      title=''
+    fi
 
     if [ -z "${title}" ]; then
       title="${file%.mp3}"
@@ -191,7 +213,7 @@ for file in *.mp3; do
 done
 
 if [ ! -s "${list}" ]; then
-  printf '%s: no mp3 files found in %s\n' "${0##*/}" "${PWD}" >&2
+  printf '%s: No MP3 files found in %s\n' "${0##*/}" "${PWD}" >&2
   exit 1
 fi
 
@@ -202,7 +224,7 @@ if [ "${edit}" -eq 1 ]; then
   # Split the editor into words so that it can carry its own flags.
   # shellcheck disable=SC2086
   if ! ${editor} "${metadata}"; then
-    printf '%s: aborted by editor\n' "${0##*/}" >&2
+    printf '%s: Aborted by editor\n' "${0##*/}" >&2
     exit 1
   fi
 fi
@@ -258,9 +280,11 @@ if [ "${dryrun}" -eq 1 ]; then
     'Metadata:'
   cat -- "${metadata}"
   printf '\nCommand:\n%s' "$(quote "${FFMPEG}")"
+
   for arg in "$@"; do
     printf ' %s' "$(quote "${arg}")"
   done
+
   printf '\n'
   exit 0
 fi
