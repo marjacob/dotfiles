@@ -18,14 +18,17 @@ config="$(windows_path "${HOME}/.config/totalcmd/wincmd.ini")"
 # Convert arguments naming existing files and pass the rest through.
 for arg in "$@"; do
   shift
+
   if [ -e "${arg}" ]; then
     arg="$(windows_path "${arg}")"
   fi
+
   set -- "$@" "${arg}"
 done
 
 for exe in TOTALCMD64.EXE TOTALCMD.EXE; do
   path="${WINEPREFIX}/drive_c/Program Files/totalcmd/${exe}"
+
   if [ -f "${path}" ]; then
     exec "${WINE}" "${path}" /i="${config}" "$@"
   fi
