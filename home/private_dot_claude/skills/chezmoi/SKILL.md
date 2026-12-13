@@ -104,7 +104,8 @@ include ~/.config/kanshi/config.d/*.conf
   `~/.vimrc.local`.
 
 Either way, **never write a hostname, username or other identifying value
-into the repository,** not even in a condition: it is published. Using
+into the repository,** not even in a condition, because it is published.
+Using
 `.chezmoi.username` to build a path at render time is fine, since the value
 never reaches the repository.
 
@@ -119,8 +120,9 @@ chezmoi status ~/.config/fish/config.fish
 chezmoi apply ~/.config/fish/config.fish
 ```
 
-`chezmoi status` shows two columns: the first says whether the file on disk
-changed since the last apply, the second whether applying will change it.
+`chezmoi status` shows two columns. The first says whether the file on disk
+changed since the last apply, and the second whether applying will change
+it.
 
 - **Second column only (` M`, ` A`):** apply.
 - **First column too (`MM`):** something changed the file on disk, often the
@@ -128,7 +130,8 @@ changed since the last apply, the second whether applying will change it.
   apply with `--force`. If the change on disk looks deliberate or
   important, show it to the user and ask whether to bring it into the
   source instead.
-- **Anything you did not expect** in the paths you changed: stop and ask.
+- **Anything you did not expect** in the paths you changed is a reason to
+  stop and ask.
 
 ---
 

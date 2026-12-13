@@ -23,8 +23,8 @@ conventions, those win on anything this skill leaves open.
 ## Language and Toolchain
 
 - **Standard:** the newest published C standard, adopted as soon as it is
-  published. Use its features freely; do not guard them or offer an older
-  fallback. Today that is C23 (`-std=c2x` where the compiler still needs it).
+  published. Use its features freely, without guards or an older fallback.
+  Today that is C23 (`-std=c2x` where the compiler still needs it).
 - **Compilers:** clang first, GCC and mingw-w64 alongside. Windows builds
   cross-compile with clang against the native WinSDK in `${WINSYSROOT}`.
   Do not write for `cl.exe`.
@@ -41,10 +41,10 @@ conventions, those win on anything this skill leaves open.
 - **Tabs for indentation, spaces for alignment.** Indent with tab characters
   (width 8) to the block's level, then align with spaces. The code then reads
   correctly at any tab width.
-- **80 columns, counting a tab as 8.** This is a design constraint, not a
-  formatter detail: write within it from the start. When a line will not
-  fit, prefer a shorter precise name, a named local or a helper over a
-  wrapped expression.
+- **80 columns, counting a tab as 8.** This is a design constraint rather
+  than a formatter detail, so write within it from the start. When a line
+  will not fit, prefer a shorter precise name, a named local or a helper
+  over a wrapped expression.
 - **Braces on every block**, even a single statement. Never a braceless
   `if`, `else`, `for` or `while`.
 - **The return type goes on its own line**, for definitions and prototypes.
@@ -100,7 +100,7 @@ if (--queue->count == 0) {
 Top to bottom, each group separated by a blank line:
 
 1. `#pragma once`
-2. System headers: `<windows.h>` first; platform headers inside
+2. System headers, with `<windows.h>` first and platform headers inside
    `#ifdef _WIN32` / `#else` blocks.
 3. Project headers (`"arena.h"`).
 4. Standard C headers (`<stdbool.h>`, `<stddef.h>`, …).
@@ -151,8 +151,8 @@ make_text(void)
 - `snake_case` for functions, variables and struct members.
 - Typedef every struct and enum, with a `PascalCase` name: `Arena`, `Text`,
   `EntryKind`.
-- `UPPER_SNAKE_CASE` for macros and enum constants; macro parameters in
-  `PascalCase` (`ARRAY_SIZE(Array)`).
+- `UPPER_SNAKE_CASE` for macros and enum constants, and `PascalCase` for
+  macro parameters (`ARRAY_SIZE(Array)`).
 - Globals take a `g_` prefix. File-local helpers take short verbs (`grow`,
   `unwrap`) because the file already supplies the context.
 - A variable that feeds an API is named after that API's parameter, even
@@ -209,7 +209,8 @@ queue_close(&queue); /* safe whatever happened */
 
 ## Control Flow
 
-- Validate at the top and return early; the happy path runs straight down.
+- Validate at the top and return early, so the happy path runs straight
+  down.
 - At most three scopes deep in a function. Deeper logic becomes a helper.
 - A function does one thing. Splitting is preferred to nesting.
 - Prefer `for (;;)` with a plain `break` to a compound loop condition:
@@ -237,7 +238,7 @@ while (last > root) {
   (`EINVAL` / `ERROR_INVALID_PARAMETER`), not raw platform codes.
 - **Failing is one statement.** The project has a helper that sets the
   error and evaluates to the return value. The examples here call it
-  `fail(Error, Value)`; use whatever the project has.
+  `fail(Error, Value)`, but use whatever the project has.
 - Setting the success code on purpose is a valid signal. A function that
   returns empty both at the end and on failure clears the error at the end,
   so the caller can tell the two apart.
@@ -365,7 +366,7 @@ print_message(const size_t size)
 
 - Arenas (reserve address space up front, commit pages as they are needed)
   suit code that allocates a lot or frees everything at once. They are a
-  lot of machinery for code that rarely allocates; there, plain `malloc`
+  lot of machinery for code that rarely allocates, where plain `malloc`
   and `free` are fine.
 - Whatever the allocator, a function that allocates temporary memory says
   why in a comment when it is not obvious.
@@ -427,12 +428,12 @@ print_message(const size_t size)
 ## What Not to Do
 
 - No `!`, anywhere.
-- No `if (ptr)`; compare with `NULL`.
+- No `if (ptr)`, because pointers are compared with `NULL`.
 - No unchecked arithmetic on sizes, and no unchecked narrowing.
 - No `goto`.
 - No `//` comments.
 - No braceless blocks.
-- No lines past 80 columns; no spaces for indentation.
+- No lines past 80 columns, and no spaces for indentation.
 - No `make_*` that can fail, and no fallible `_init`.
-- No inventing struct fields: ask when the layout is not clear from context.
+- No inventing struct fields. Ask when the layout is not clear from context.
 - No explaining basic C to this user.

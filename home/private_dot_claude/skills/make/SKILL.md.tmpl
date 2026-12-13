@@ -19,7 +19,7 @@ project already does something differently on purpose, follow the project.
 ## GNU Make and Portability
 
 - Portability is a virtue, but do not try too hard. Write plain Make where
-  it costs nothing; use GNU Make features where they pay off.
+  it costs nothing, and use GNU Make features where they pay off.
 - When the build needs a feature from a particular GNU Make version, check
   for that version at the top and stop with a clear message. A build that
   fails obscurely on an old make is worse than one that refuses to start.
@@ -246,7 +246,7 @@ $(objects): $(OBJDIR)/%.$(platform_triple).o: $(SRCDIR)/%.c Makefile $(modules)
 
 - **The real commands go to a log,** `obj/<target>.<triple>.log`, cleared at
   the start of every run, so it always holds what the last run of make
-  executed. There is no `V=1`: when something fails, read the log.
+  executed. There is no `V=1`, because the log answers what failed.
 
 ```make
 ifndef __STATUS_MK__
@@ -359,9 +359,10 @@ gmake CC="clang --target=x86_64-pc-windows-msvc"
 
 The triple comes from `CC` as always, so `platform.mk` sees `windows` and
 everything else follows. Any spelling clang accepts works, because
-`-dumpmachine` reports it normalised: `x86_64-pc-win32` and `x86_64-windows`
-both come back as `…-windows-msvc`, and clang's `x86_64-w64-mingw32` comes
-back as `x86_64-w64-windows-gnu`, without the word `mingw`. Match on
+`-dumpmachine` reports it normalised. Both `x86_64-pc-win32` and
+`x86_64-windows` come back as `…-windows-msvc`, and clang's
+`x86_64-w64-mingw32` comes back as `x86_64-w64-windows-gnu`, without the
+word `mingw`. Match on
 `windows` and `msvc`, never on one exact triple. Cygwin reports
 `…-windows-cygnus` and must be refused, since it is POSIX without `_WIN32`.
 
@@ -390,12 +391,14 @@ endif # __MSVC_MK__
 ```
 
 - `-Xmicrosoft-windows-sys-root` goes in `TARGET_ARCH`, which both
-  `COMPILE.c` and `LINK.c` pass on: the compiler needs it for headers, the
-  linker for libraries. Without it, clang finds no `stdio.h`.
-- `-fuse-ld=lld` is required: the default would look for `link.exe`.
+  `COMPILE.c` and `LINK.c` pass on, since the compiler needs it for
+  headers and the linker for libraries. Without it, clang finds no
+  `stdio.h`.
+- `-fuse-ld=lld` is required, because the default would look for
+  `link.exe`.
 - The program links Microsoft's static CRT (`libcmt.lib`) by default, so it
-  imports nothing but `KERNEL32.dll`. Keep it that way: static linking is
-  preferred in most cases.
+  imports nothing but `KERNEL32.dll`. Keep it that way, because static
+  linking is preferred in most cases.
 - A `-g` link writes a `.pdb` beside the program, so `clean` lists it in
   `garbage`.
 - Each architecture needs its own libraries in the SDK (`lib/x64`,
@@ -429,8 +432,8 @@ endif
 endif # __RM_MK__
 ```
 
-- `install` likewise needs a `scripts/install.cmd`: `USERPROFILE` holds
-  backslashes, and `copy` can read a forward slash as a switch.
+- `install` likewise needs a `scripts/install.cmd`, because `USERPROFILE`
+  holds backslashes and `copy` can read a forward slash as a switch.
 
 ---
 
@@ -517,12 +520,13 @@ $(program): $(objects) $(triple)
 
 - No platform detection from the host (`uname`, `$(OS)`), except for
   install paths and tools that run on the host.
-- No `include mk/...` in the Makefile; `include $(modules)` covers them.
+- No `include mk/...` in the Makefile, since `include $(modules)` covers
+  them.
 - No shared object names across triples.
 - No module without a guard, and no guard that doubles as a user switch.
 - No targets in modules.
 - No `CFLAGS =` that throws away the user's flags, and no required flag a
   command-line `CFLAGS` can remove.
-- No echoed commands; no `V=1`.
-- No `mkdir` for `obj/` or `bin/`; they are committed.
+- No echoed commands, and no `V=1`.
+- No `mkdir` for `obj/` or `bin/`, because they are committed.
 - No `git clean` without `-X` in `distclean`.

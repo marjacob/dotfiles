@@ -18,7 +18,7 @@ description: >
 - **POSIX sh by default.** Use bash only when the script genuinely needs a
   bash feature, such as arrays.
 - **Shebang:** `#!/bin/sh` for sh, `#!/usr/bin/env bash` for bash. `/bin/sh`
-  is always there; bash lives in different places (Homebrew, NixOS).
+  is always there, while bash lives in different places (Homebrew, NixOS).
 - **Options,** always spelled out, never `set -eu`:
 
   ```sh
@@ -43,8 +43,8 @@ shfmt -bn -ci -i=2 -s -sr
 
 Two spaces, indented `case` branches, `&&` and `||` starting the continued
 line, simplified code, and a space after redirections (`> "${file}"`).
-Always pass the flags: without them, shfmt follows `.editorconfig`, and a
-repository whose default is tabs turns the script into tabs.
+Always pass the flags, because without them shfmt follows `.editorconfig`,
+and a repository whose default is tabs turns the script into tabs.
 
 Lines stay within 80 columns.
 

@@ -43,8 +43,8 @@ type(scope): Subject
 The 50/72 rule is not negotiable:
 
 - The subject is at most 50 columns, type and scope included.
-- Body lines are at most 72 columns, and filled close to 72: do not wrap
-  early at 60 or so.
+- Body lines are at most 72 columns, and filled close to 72 instead of
+  wrapped early at 60 or so.
 - Count before committing. A subject that will not fit gets reworded, never
   truncated or abbreviated.
 
@@ -76,12 +76,13 @@ The 50/72 rule is not negotiable:
 
 ## Commit Size
 
-- A commit does one thing. Small related changes may share a commit; a
-  refactor, a fix and a new feature do not.
+- A commit does one thing. Small related changes may share a commit, but
+  a refactor, a fix and a new feature do not.
 - When work in the tree mixes several things, stage them apart and make
   several commits.
-- Unrelated changes already in the working tree are the user's work: never
-  stage them along with yours. Add paths explicitly, not `git add -A`.
+- Unrelated changes already in the working tree are the user's work, so
+  never stage them along with yours. Add paths explicitly, not
+  `git add -A`.
 
 ---
 
