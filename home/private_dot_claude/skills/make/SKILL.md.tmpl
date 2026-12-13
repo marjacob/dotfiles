@@ -269,8 +269,8 @@ log.file := $(OBJDIR)/$(TARGET).$(platform_triple).log
 
 $(file > $(log.file))
 
-# Record a command in the log, then run it without echoing it.
-log.run = $(file >> $(log.file),$(strip $1))@$(strip $1)
+# Log exactly what runs because make doesn't echo the command.
+log.run = $(file >> $(log.file),$1)@$1
 
 endif # __LOG_MK__
 ```
