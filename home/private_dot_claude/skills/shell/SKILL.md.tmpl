@@ -45,7 +45,18 @@ line, simplified code, and a space after redirections (`> "${file}"`).
 Always pass the flags, because without them shfmt follows `.editorconfig`,
 and a repository whose default is tabs turns the script into tabs.
 
-Lines stay within 80 columns.
+Lines stay within 80 columns. A command that doesn't fit on one line gets
+each option on its own line, together with its value, and the operands
+last:
+
+```sh
+clang \
+  --target=x86_64-pc-windows-msvc \
+  -Xmicrosoft-windows-sys-root "${WINSYSROOT}" \
+  -fuse-ld=lld \
+  -o hello.exe \
+  hello.c
+```
 
 A blank line separates a compound command (`if`, `for`, `while`, `case`)
 from the statements before and after it, unless it opens or closes the
