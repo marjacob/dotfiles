@@ -13,25 +13,29 @@
 set -o errexit
 set -o nounset
 
-readonly PROGRAM_NAME='git-lint'
+readonly GIT="${GIT:-git}"
 
+# Print usage information.
 usage() {
   cat << EOF
-Usage: ${PROGRAM_NAME} [<git-log-option>...] [<revision-range>]
+Usage: ${0##*/} [<git-log-option>...] [<revision-range>]
 
 Reviews commit messages against the 50/72 rule.  Arguments are passed
 through to git-log(1) verbatim, so any revision range or filter works.
 
-  ${PROGRAM_NAME}                  # commits reachable from HEAD
-  ${PROGRAM_NAME} --all            # every ref, including topic branches
-  ${PROGRAM_NAME} origin/main..    # unpushed work only
-  ${PROGRAM_NAME} --author=mrj     # your own commits
+  ${0##*/}                  # commits reachable from HEAD
+  ${0##*/} --all            # every ref, including topic branches
+  ${0##*/} origin/main..    # unpushed work only
+  ${0##*/} --author=mrj     # your own commits
 
 In the viewer:
 
   ]v / [v    jump to the next/previous violation (wraps)
   :copen     open the full violation list
   q          quit
+
+Environment:
+  GIT  git binary (default: git).
 EOF
 }
 
@@ -42,21 +46,23 @@ case "${1:-}" in
     ;;
 esac
 
+# Vim reads a VIM variable of its own, so vim has no override.
 if ! command -v vim > /dev/null 2>&1; then
-  printf '%s: vim not found in PATH\n' "${PROGRAM_NAME}" >&2
+  printf '%s: Cannot find vim\n' "${0##*/}" >&2
   exit 1
 fi
 
-if ! git rev-parse --git-dir > /dev/null 2>&1; then
-  printf '%s: not inside a git repository\n' "${PROGRAM_NAME}" >&2
+if ! "${GIT}" rev-parse --git-dir > /dev/null 2>&1; then
+  printf '%s: Not inside a Git repository\n' "${0##*/}" >&2
   exit 1
 fi
 
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/gitlint.XXXXXX")
 readonly tmpdir
 
+# Remove the temporary directory.
 cleanup() {
-  rm -rf "${tmpdir}"
+  rm -rf -- "${tmpdir}"
 }
 
 trap cleanup EXIT
@@ -70,12 +76,12 @@ readonly vim_file="${tmpdir}/gitlint.vim"
 # repo's config: log.showSignature would inject gpg lines between header
 # and subject, and i18n.logOutputEncoding would hand vim non-UTF-8 bytes
 # it has been told to count as UTF-8.
-git -c log.showSignature=false -c i18n.logOutputEncoding=utf-8 \
+"${GIT}" -c log.showSignature=false -c i18n.logOutputEncoding=utf-8 \
   log --no-merges --no-color --date=short \
   --pretty=tformat:'commit %h  %ad  %an%n%B' "$@" > "${log_file}"
 
 if [ ! -s "${log_file}" ]; then
-  printf '%s: no commits matched\n' "${PROGRAM_NAME}" >&2
+  printf '%s: No commits matched\n' "${0##*/}" >&2
   exit 1
 fi
 
@@ -106,7 +112,8 @@ setlocal colorcolumn=51,73
 setlocal filetype=
 
 syntax clear
-execute 'syntax match gitlintHeader "' . s:header . '.*$" nextgroup=gitlintSubject skipnl'
+execute 'syntax match gitlintHeader "' . s:header . '.*$"'
+      \ . ' nextgroup=gitlintSubject skipnl'
 syntax match gitlintSubject "^.*$" contained contains=gitlintSubjectOver
 syntax match gitlintSubjectOver "\%>50v.\+" contained
 syntax match gitlintBodyOver "\%>72v.\+"
