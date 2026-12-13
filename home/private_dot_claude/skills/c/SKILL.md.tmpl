@@ -215,6 +215,9 @@ Control flow
   down.
 - At most three scopes deep in a function. Deeper logic becomes a helper.
 - A function does one thing. Splitting is preferred to nesting.
+- A `case` with statements that falls into the next one ends with
+  `[[fallthrough]];`, because the build rejects it otherwise
+  (`-Wimplicit-fallthrough`).
 - Prefer `for (;;)` with a plain `break` to a compound loop condition:
 
 ```c
