@@ -1,20 +1,33 @@
 #!/usr/bin/env bash
 
+# Print where a branch forked from its base. In CI that is the base GitHub
+# Actions or GitLab CI reports, and otherwise it is the newest commit that
+# the two first-parent histories share. Bash, because the comparison needs
+# process substitution.
+# $1: Base branch (default: master).
+# $2: Branch (default: HEAD).
+
 set -o errexit
 set -o nounset
 set -o pipefail
 
+declare -r GIT="${GIT:-git}"
+
 if [ "${GITHUB_ACTIONS:-false}" = "true" ]; then
-  exec echo "${GITHUB_BASE_REF}"
-elif [ "${GITLAB_CI:-false}" = "true" ]; then
-  exec echo "${CI_MERGE_REQUEST_DIFF_BASE_SHA}"
+  printf '%s\n' "${GITHUB_BASE_REF}"
+  exit 0
 fi
 
-if [ "$(git rev-parse --is-inside-work-tree)" = "true" ]; then
-  # https://stackoverflow.com/a/4991675
-  (diff --new-line-format="" --old-line-format="" \
-    <(git rev-list --first-parent "${1:-master}") \
-    <(git rev-list --first-parent "${2:-HEAD}") || true) | head -1
-else
+if [ "${GITLAB_CI:-false}" = "true" ]; then
+  printf '%s\n' "${CI_MERGE_REQUEST_DIFF_BASE_SHA}"
+  exit 0
+fi
+
+if [ "$("${GIT}" rev-parse --is-inside-work-tree)" != "true" ]; then
   exit 1
 fi
+
+# https://stackoverflow.com/a/4991675
+(diff --new-line-format="" --old-line-format="" \
+  <("${GIT}" rev-list --first-parent "${1:-master}") \
+  <("${GIT}" rev-list --first-parent "${2:-HEAD}") || true) | head -1
