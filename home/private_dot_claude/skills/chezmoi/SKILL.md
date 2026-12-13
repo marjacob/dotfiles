@@ -139,8 +139,8 @@ so compare first:
 
 ```sh
 chezmoi execute-template --init \
-	< ~/.local/share/chezmoi/home/.chezmoi.yaml.tmpl \
-	| diff ~/.config/chezmoi/chezmoi.yaml -
+  < ~/.local/share/chezmoi/home/.chezmoi.yaml.tmpl \
+  | diff ~/.config/chezmoi/chezmoi.yaml -
 ```
 
 - **No difference, or only line endings**: run `chezmoi init`.
