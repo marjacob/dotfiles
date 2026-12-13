@@ -5,8 +5,9 @@ description: >
   mk/*.mk module, or setting up the build for a C project. Covers GNU Make
   version checks, platform detection from the compiler's target triple,
   per-triple objects, CFLAGS handling, guarded mk/ modules, quiet output with
-  a command log, dependency tracking, the src/obj/bin layout, the standard
-  targets (all, check, clean, distclean, install), and Windows hosts.
+  a command log, dependency tracking, a compilation database for clangd,
+  the src/obj/bin layout, the standard targets (all, check, clean,
+  distclean, install), and Windows hosts.
 ---
 
 Make
@@ -287,10 +288,11 @@ __STATUS_MK__ := 1
 # $(info) drops leading spaces, so an empty variable has to come first.
 blank :=
 
-status.compile = $(info $(blank)   Compile $1)
-status.install = $(info $(blank)   Install $1)
-status.link    = $(info $(blank)      Link $1)
-status.test    = $(info $(blank)      Test $1)
+status.compile  = $(info $(blank)   Compile $1)
+status.generate = $(info $(blank)  Generate $1)
+status.install  = $(info $(blank)   Install $1)
+status.link     = $(info $(blank)      Link $1)
+status.test     = $(info $(blank)      Test $1)
 
 endif # __STATUS_MK__
 ```
@@ -321,6 +323,75 @@ A recipe is then a pair of lines, what is shown and what runs:
 
 `$(file >>)` writes from make itself, so lines never interleave under `-j`.
 `make -n` also writes the commands it prints to the log.
+
+clangd
+------
+
+clang writes one entry of the compilation database that clangd reads for
+each object it compiles with `-MJ`. `clangd.mk` joins the entries into
+`compile_commands.json` with make functions alone, so clang's own escaping
+survives flags with quotes and runs of spaces. GCC has no `-MJ`, so the
+database is built only when `$(CC) --version` names clang.
+
+```make
+ifndef __CLANGD_MK__
+__CLANGD_MK__ := 1
+
+clangd.enabled := $(findstring clang,$(shell $(CC) --version))
+
+comma := ,
+
+define newline
+
+
+endef
+
+# Where clang writes the entry for the object being compiled.
+clangd.option = $(if $(clangd.enabled),-MJ $(@:.o=.json))
+
+# clang writes one line of JSON beside each object, ending in a comma.
+clangd.entries = $(foreach fragment,$1,$(file < $(fragment))$(newline))
+
+# The entries between brackets, each still ending in its comma.
+clangd.array = [$(newline)$(call clangd.entries,$1)]
+
+# JSON escapes newlines in strings, so only the last entry's comma precedes ].
+clangd.json = $(subst $(comma)$(newline)],$(newline)],$(call clangd.array,$1))
+
+# clang -MJ spells the sysroot clang-cl's way, which clangd reads as a file.
+clangd.sysroot = $(subst "/winsysroot","-Xmicrosoft-windows-sys-root",$1)
+
+# The database for these fragments, as clangd reads it.
+clangd.database = $(call clangd.sysroot,$(call clangd.json,$1))
+
+endif # __CLANGD_MK__
+```
+
+The compile rule passes the option, and `all` builds the database along
+with the program:
+
+```make
+$(objects): $(OBJDIR)/%.$(platform_triple).o: $(SRCDIR)/%.c Makefile $(modules)
+	$(call status.compile,$<)
+	$(call log.run,$(COMPILE.c) $(clangd.option) $(OUTPUT_OPTION) $<)
+
+ifneq ($(clangd.enabled),)
+all: $(clangd_database)
+
+$(clangd_database): $(objects) $(source_list)
+	$(call status.generate,$@)
+	$(file > $@,$(call clangd.database,$(clangd_fragments)))
+endif
+```
+
+- The fragments go in `garbage`, but `compile_commands.json` stays out of
+  it, so clangd keeps working after a clean.
+- The root `.gitignore` ignores the database and clangd's index:
+
+```gitignore
+/.cache/
+/compile_commands.json
+```
 
 Targets
 -------
@@ -519,6 +590,8 @@ sources := $(sort $(wildcard $(SRCDIR)/*.c))
 objects := $(sources:$(SRCDIR)/%.c=$(OBJDIR)/%.$(platform_triple).o)
 depends := $(objects:.o=.d)
 
+clangd_database    := compile_commands.json
+clangd_fragments   := $(objects:.o=.json)
 flags_for_compiler := $(OBJDIR)/compiler.$(platform_triple)
 flags_for_linker   := $(OBJDIR)/linker.$(platform_triple)
 source_list        := $(OBJDIR)/sources
@@ -526,7 +599,7 @@ triple             := $(OBJDIR)/triple
 
 # Everything clean removes. An msvc link also writes the debug info beside
 # the program.
-garbage := $(depends) $(objects) $(program)
+garbage := $(clangd_fragments) $(depends) $(objects) $(program)
 garbage += $(flags_for_compiler) $(flags_for_linker) $(source_list) $(triple)
 garbage += $(OUTDIR)/$(TARGET).pdb
 
@@ -575,11 +648,20 @@ install: $(program)
 $(objects): $(flags_for_compiler)
 $(objects): $(OBJDIR)/%.$(platform_triple).o: $(SRCDIR)/%.c Makefile $(modules)
 	$(call status.compile,$<)
-	$(call log.run,$(COMPILE.c) $(OUTPUT_OPTION) $<)
+	$(call log.run,$(COMPILE.c) $(clangd.option) $(OUTPUT_OPTION) $<)
 
 $(program): $(objects) $(flags_for_linker) $(source_list) $(triple)
 	$(call status.link,$@)
 	$(call log.run,$(LINK.c) $(OUTPUT_OPTION) $(objects) $(LDLIBS))
+
+# Only clang writes the fragments that clangd's database is joined from.
+ifneq ($(clangd.enabled),)
+all: $(clangd_database)
+
+$(clangd_database): $(objects) $(source_list)
+	$(call status.generate,$@)
+	$(file > $@,$(call clangd.database,$(clangd_fragments)))
+endif
 
 -include $(depends)
 ```
