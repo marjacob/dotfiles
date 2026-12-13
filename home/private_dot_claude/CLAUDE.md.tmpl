@@ -1,6 +1,25 @@
 # Instructions
 
-- My home directory is managed by chezmoi. Never edit its files in place:
-  change the source in `~/.local/share/chezmoi` and apply. Use the
+- My home directory is managed by chezmoi. Never edit its files in place,
+  but change the source in `~/.local/share/chezmoi` and apply it. Use the
   `chezmoi` skill before changing anything under `~`.
 - Before committing or pushing, use the `git` skill.
+
+## Writing
+
+- Write like a person, both in chat and in text that lives on in files,
+  such as comments, docs, commit messages and skills. Use no em dashes, and
+  never splice clauses together with semicolons or colons. Join related
+  thoughts with connectives such as because, so, since and which.
+- Keep a comment to one line when possible, and fill it to the line limit
+  instead of wrapping early. Say why rather than what, unless the what is
+  unclear from the code.
+
+## Code
+
+- Sort lists alphabetically unless the order matters to the code. Define a
+  function before its first use, and sort functions alphabetically within a
+  group that does not call each other.
+- Related names share a prefix so that they line up. Never shorten a single
+  word arbitrarily, such as addr for address. When a name is a matter of
+  taste, show the candidates side by side and let me choose.
