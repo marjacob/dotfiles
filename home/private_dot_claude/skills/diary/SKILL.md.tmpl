@@ -1,0 +1,115 @@
+---
+name: diary
+description: >
+  Apply this skill before working on anything specific to this machine, and
+  whenever you learn a lasting fact about it: installed tools and SDKs and
+  where they live, hardware, OS quirks, services, local overrides, or a dead
+  end worth remembering. Covers reading, verifying and updating the
+  machine's diary in ~/.local/share/diary.
+---
+
+Diary
+=====
+
+Each machine keeps a diary in `~/.local/share/diary`: notes on how this
+machine is set up and what has been learned about it, shared by every agent
+and the user. It is a local Git repository, never pushed, and never part of
+chezmoi, so it may name hosts, paths and devices that the public dotfiles
+must not.
+
+Layout
+------
+
+```text
+~/.local/share/diary/
+├── README.md       what this is, how to use it, and the index
+├── machine.md      hardware, OS, disks
+├── toolchains.md   compilers, SDKs and where they live
+└── ...             one note per topic
+```
+
+- **`README.md`** comes first. It says what the directory is, and lists
+  every note on one line with what's in it.
+- **Notes** are topic files kept current, named in lower case with hyphens.
+  They follow the `markdown` skill.
+- **History** is Git. Each commit says why the note changed, so there is no
+  separate log.
+
+Reading
+-------
+
+1. Read `README.md`, then only the notes that matter for the task.
+2. **Treat every note as a lead, not a fact.** The machine may have changed
+   since it was written, so check a path, version or setting before relying
+   on it (`ls`, `--version`, the config file itself).
+3. When a note turns out to be wrong, fix it and commit why.
+
+If `~/.local/share/diary` exists without a `README.md` that describes it as
+this diary, it belongs to something else. Stop and ask before writing.
+
+Writing
+-------
+
+Update the diary on your own whenever you learn something that will still
+be true next time, and mention it in one line at the end of the reply
+("Noted the WinSDK location in the diary").
+
+- **What goes in:** where things are installed, how they were set up and
+  why, quirks of this machine, fixes that worked, and dead ends. Record dead
+  ends under a "Tried and didn't work" heading in the note they concern,
+  because they save the most time later.
+- **What stays out:**
+  - Secrets of any kind: passwords, tokens, keys, private URLs with
+    credentials.
+  - Facts about one project, which belong in that project's repository or
+    memory.
+  - Anything managed by chezmoi, which is already recorded in its source.
+- **Edit, don't append.** A note says what is true now. Remove what is no
+  longer true, since Git keeps the old version.
+- **Keep the index current.** Adding, renaming or changing the scope of a
+  note updates its line in `README.md` in the same commit.
+
+Committing
+----------
+
+Follow the `git` skill, with one exception: diary commits get a body
+whenever the why isn't obvious from the subject, without asking first.
+Commit after each change, and never push.
+
+```text
+docs(toolchains): Note where the WinSDK lives
+
+A cross-compile failed to find stdio.h until
+-Xmicrosoft-windows-sys-root pointed at ~/.local/share/winsdk, which
+was unpacked by hand.
+```
+
+The scope is the note's name without `.md`, or `readme` for the index.
+
+Starting a diary
+----------------
+
+When `~/.local/share/diary` doesn't exist, create it with `git init`, then
+write this `README.md` and commit it as `docs(readme): Start the diary`:
+
+```markdown
+Diary
+=====
+
+Knowledge about this machine, kept by its agents and its owner. The
+history is in Git, and each commit says why a note changed.
+
+The notes describe this machine as it was when each was written. Treat
+them as leads, not facts: check a path, version or setting before relying
+on it, and when a note turns out to be wrong, fix it and say why in the
+commit.
+
+Notes
+-----
+
+None yet.
+```
+
+Each note then gets a line under Notes, such as
+`- [toolchains.md][tch]: compilers, SDKs and where they live`, with its
+link definition at the end of the file.
