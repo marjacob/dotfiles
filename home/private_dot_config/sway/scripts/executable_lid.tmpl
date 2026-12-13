@@ -1,18 +1,25 @@
-#!/bin/bash
-set -euo pipefail
-IFS=$'\n\t'
+#!/bin/sh
 
-declare -r panel=eDP-1
+# Turn the internal display off while the lid is closed and another display
+# is connected, and back on when the lid opens.
+# $1: open or closed.
+
+set -o errexit
+set -o nounset
+
+readonly panel=eDP-1
 
 # Opening the lid always brings the internal display back.
-if [[ "${1:-}" == open ]]; then
+if [ "${1:-}" = open ]; then
   exec swaymsg output "${panel}" enable
 fi
 
-# Without another display elogind suspends and the lock screen needs the panel.
-others=$(swaymsg -t get_outputs -r | jq --arg panel "${panel}" \
-  '[.[] | select(.active and .name != $panel)] | length')
+# Without another display elogind suspends, and the lock screen needs the
+# panel.
+outputs="$(swaymsg -t get_outputs -r)"
+others="$(printf '%s' "${outputs}" | jq --arg panel "${panel}" \
+  '[.[] | select(.active and .name != $panel)] | length')"
 
-if ((others)); then
+if [ "${others}" -gt 0 ]; then
   swaymsg output "${panel}" disable
 fi
