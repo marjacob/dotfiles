@@ -1,0 +1,142 @@
+---
+name: markdown
+description: >
+  Apply this skill whenever writing or editing Markdown: a README, docs, an
+  mdBook page, notes, a skill, a CLAUDE.md, or any other *.md file. Covers
+  headings, line wrapping, lists, links, code blocks, tables, emphasis and
+  the layout of a project README.
+---
+
+Markdown
+========
+
+These rules cover the form of every Markdown file. The prose itself
+follows the writing rules in CLAUDE.md.
+
+Headings
+--------
+
+- **Style**: Setext for the top two levels, underlined with `=` and `-` to
+  the full length of the heading. Below that, `###`.
+- **Case**: sentence case, so only the first word and proper nouns are
+  capitalised ("Installing the operating system").
+- **One top-level heading** per file, as its title.
+- **No horizontal rules.** The underlined headings already mark sections,
+  and `---` under a line of text would turn it into a heading.
+
+```markdown
+Lenovo ThinkPad X260
+====================
+
+Hardware upgrades
+-----------------
+
+### Partitions
+```
+
+Wrapping
+--------
+
+Prose is hard-wrapped at 80 columns. Fill each line as close to 80 as
+possible, and reword a little when that brings a line closer, rather than
+wrapping early. A line may run past 80 only when it can't be broken, such
+as a link definition, a URL or a table row.
+
+Lists
+-----
+
+- `-` at every level, and nested items indented by 2 spaces.
+- A bold label takes its colon outside the bold: `- **RAM**: 32 GB`.
+- Numbered lists count up (`1.`, `2.`, `3.`).
+- Continuation lines line up with the text of the item.
+
+```markdown
+- **RAM**: Samsung M471A4G43MB1-CTD, 32 GB
+- **SSD**: Kingston A2000, 500 GB, which requires:
+  - SATA connector DC02C007K20
+  - T470P SSD adapter bracket
+```
+
+Links
+-----
+
+- **Reference style**, with the definitions at the end of the file, sorted
+  alphabetically.
+- **Short IDs** of the same length throughout a file, such as three
+  characters (`[hmm]`, `[ug0]`, `[ug1]`), which keeps the definitions
+  lined up.
+- **No inline links.** The one exception is a bare URL meant to be seen and
+  copied, written as an autolink: `<https://example.com>`.
+
+```markdown
+See the [hardware maintenance manual][hmm] and the [user guide][ugd].
+
+[hmm]: https://example.com/x260-maintenance.pdf
+[ugd]: https://example.com/x260-user-guide.pdf
+```
+
+Code
+----
+
+- **Fenced** with three backticks, never indented.
+- **Always tagged** with a language, and `text` for plain output. Use one
+  name per language: `sh` for shell commands and scripts, `bat` for Windows
+  batch, `c`, `make`, `ini`, `yaml`, `markdown`.
+- **Commands without a prompt**, so a block can be copied as it is. Show
+  output, when it helps, in its own `text` block.
+- Inline code in backticks for commands, paths, file names, options and
+  values: `make check`, `~/.local/bin`, `--force`.
+
+Tables
+------
+
+Pad the cells so the columns line up in plain text, and right-align
+numbers with a colon in the separator row.
+
+```markdown
+| # | Mount       | Size  | Filesystem |
+|--:|:------------|------:|:-----------|
+| 1 | `/boot/efi` | 1 GB  | vfat       |
+| 2 |             | 64 GB | swap       |
+```
+
+Emphasis
+--------
+
+`*italic*` for titles and the odd stressed word, and `**bold**` for labels.
+Never underscores.
+
+Files
+-----
+
+- `README.md` in upper case, and every other file in lower case with
+  hyphens (`thinkpad-x260.md`).
+- One blank line between blocks, never two, and a final newline.
+
+A project README
+----------------
+
+A title, a paragraph on what the project is and why it exists, then the
+fixed sections. Add others, such as Requirements or Configuration, only
+when the project needs them.
+
+````markdown
+bake
+====
+
+What the project does, and why it exists.
+
+Building
+--------
+
+```sh
+make
+make check
+make install
+```
+
+Usage
+-----
+
+...
+````
