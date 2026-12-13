@@ -227,6 +227,21 @@ Rebuilds
 $(objects): $(OBJDIR)/%.$(platform_triple).o: $(SRCDIR)/%.c Makefile $(modules)
 ```
 
+- **The program relinks when a source is removed,** which its objects alone
+  can't tell it. A file lists the sources, the way the triple file records
+  the triple:
+
+```make
+source_list := $(OBJDIR)/sources
+
+# Rewritten only when a source comes or goes so that the program relinks.
+ifneq ($(file < $(source_list)),$(sources))
+$(file > $(source_list),$(sources))
+endif
+
+$(program): $(objects) $(source_list) $(triple)
+```
+
 Output
 ------
 
@@ -481,16 +496,23 @@ program := $(OUTDIR)/$(TARGET)$(EXE)
 sources := $(sort $(wildcard $(SRCDIR)/*.c))
 objects := $(sources:$(SRCDIR)/%.c=$(OBJDIR)/%.$(platform_triple).o)
 depends := $(objects:.o=.d)
-triple  := $(OBJDIR)/triple
+
+source_list := $(OBJDIR)/sources
+triple      := $(OBJDIR)/triple
 
 # Everything clean removes. An msvc link also writes the debug info beside
 # the program.
-garbage := $(depends) $(objects) $(program) $(triple)
+garbage := $(depends) $(objects) $(program) $(source_list) $(triple)
 garbage += $(OUTDIR)/$(TARGET).pdb
 
 # Rewritten only when the triple changes, which forces the program to relink.
 ifneq ($(file < $(triple)),$(platform_triple))
 $(file > $(triple),$(platform_triple))
+endif
+
+# Rewritten only when a source comes or goes so that the program relinks.
+ifneq ($(file < $(source_list)),$(sources))
+$(file > $(source_list),$(sources))
 endif
 
 .PHONY: all
@@ -519,7 +541,7 @@ $(objects): $(OBJDIR)/%.$(platform_triple).o: $(SRCDIR)/%.c Makefile $(modules)
 	$(call status.compile,$<)
 	$(call log.run,$(COMPILE.c) $(OUTPUT_OPTION) $<)
 
-$(program): $(objects) $(triple)
+$(program): $(objects) $(source_list) $(triple)
 	$(call status.link,$@)
 	$(call log.run,$(LINK.c) $(OUTPUT_OPTION) $(objects) $(LDLIBS))
 
