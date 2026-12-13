@@ -378,8 +378,7 @@ __MSVC_MK__ := 1
 include mk/home.mk
 include mk/platform.mk
 
-# clang for an msvc triple takes its headers and libraries from a WinSDK laid
-# out the way Visual Studio installs it, and links with lld, not link.exe.
+# clang links an msvc triple with lld against a Visual Studio style WinSDK.
 ifneq ($(findstring msvc,$(platform_triple)),)
 # A WinSDK of the user's own comes before one shared by the whole machine.
 msvc_winsysroot_candidates := $(HOME)/.local/share/winsdk /opt/winsdk
@@ -397,8 +396,7 @@ endif
 override TARGET_ARCH += -Xmicrosoft-windows-sys-root $(WINSYSROOT)
 override LDFLAGS     += -fuse-ld=lld
 
-# The SDK ships Microsoft's CRT without its debug symbols, and a -g link
-# warns about each object it takes from it (LNK4099).
+# The SDK's CRT lacks debug symbols, so a -g link warns about each object.
 override LDFLAGS += -Wl,/ignore:4099
 endif
 
