@@ -242,6 +242,28 @@ endif
 $(program): $(objects) $(source_list) $(triple)
 ```
 
+- **Everything rebuilds when a command changes,** such as after a `CFLAGS`
+  given on the command line. A file per triple records each command, so
+  switching between triples rebuilds nothing:
+
+```make
+flags_for_compiler := $(OBJDIR)/compiler.$(platform_triple)
+flags_for_linker   := $(OBJDIR)/linker.$(platform_triple)
+
+# Rewritten only when the compile command changes so that the objects rebuild.
+ifneq ($(file < $(flags_for_compiler)),$(COMPILE.c))
+$(file > $(flags_for_compiler),$(COMPILE.c))
+endif
+
+# Rewritten only when the link command changes so that the program relinks.
+ifneq ($(file < $(flags_for_linker)),$(LINK.c) $(LDLIBS))
+$(file > $(flags_for_linker),$(LINK.c) $(LDLIBS))
+endif
+
+$(objects): $(flags_for_compiler)
+$(program): $(flags_for_linker)
+```
+
 Output
 ------
 
@@ -497,12 +519,15 @@ sources := $(sort $(wildcard $(SRCDIR)/*.c))
 objects := $(sources:$(SRCDIR)/%.c=$(OBJDIR)/%.$(platform_triple).o)
 depends := $(objects:.o=.d)
 
-source_list := $(OBJDIR)/sources
-triple      := $(OBJDIR)/triple
+flags_for_compiler := $(OBJDIR)/compiler.$(platform_triple)
+flags_for_linker   := $(OBJDIR)/linker.$(platform_triple)
+source_list        := $(OBJDIR)/sources
+triple             := $(OBJDIR)/triple
 
 # Everything clean removes. An msvc link also writes the debug info beside
 # the program.
-garbage := $(depends) $(objects) $(program) $(source_list) $(triple)
+garbage := $(depends) $(objects) $(program)
+garbage += $(flags_for_compiler) $(flags_for_linker) $(source_list) $(triple)
 garbage += $(OUTDIR)/$(TARGET).pdb
 
 # Rewritten only when the triple changes, which forces the program to relink.
@@ -513,6 +538,16 @@ endif
 # Rewritten only when a source comes or goes so that the program relinks.
 ifneq ($(file < $(source_list)),$(sources))
 $(file > $(source_list),$(sources))
+endif
+
+# Rewritten only when the compile command changes so that the objects rebuild.
+ifneq ($(file < $(flags_for_compiler)),$(COMPILE.c))
+$(file > $(flags_for_compiler),$(COMPILE.c))
+endif
+
+# Rewritten only when the link command changes so that the program relinks.
+ifneq ($(file < $(flags_for_linker)),$(LINK.c) $(LDLIBS))
+$(file > $(flags_for_linker),$(LINK.c) $(LDLIBS))
 endif
 
 .PHONY: all
@@ -537,11 +572,12 @@ install: $(program)
 	$(call log.run,install -d $(DESTDIR)$(BINDIR))
 	$(call log.run,install -m 755 $(program) $(DESTDIR)$(BINDIR))
 
+$(objects): $(flags_for_compiler)
 $(objects): $(OBJDIR)/%.$(platform_triple).o: $(SRCDIR)/%.c Makefile $(modules)
 	$(call status.compile,$<)
 	$(call log.run,$(COMPILE.c) $(OUTPUT_OPTION) $<)
 
-$(program): $(objects) $(source_list) $(triple)
+$(program): $(objects) $(flags_for_linker) $(source_list) $(triple)
 	$(call status.link,$@)
 	$(call log.run,$(LINK.c) $(OUTPUT_OPTION) $(objects) $(LDLIBS))
 
