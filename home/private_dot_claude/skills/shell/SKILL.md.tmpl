@@ -9,15 +9,15 @@ description: >
   checking with shfmt and shellcheck.
 ---
 
-# Shell Scripts
+Shell scripts
+=============
 
----
-
-## Shell and Shebang
+Shell and shebang
+-----------------
 
 - **POSIX sh by default.** Use bash only when the script genuinely needs a
   bash feature, such as arrays.
-- **Shebang:** `#!/bin/sh` for sh, `#!/usr/bin/env bash` for bash. `/bin/sh`
+- **Shebang**: `#!/bin/sh` for sh, `#!/usr/bin/env bash` for bash. `/bin/sh`
   is always there, while bash lives in different places (Homebrew, NixOS).
 - **Options,** always spelled out, never `set -eu`:
 
@@ -31,9 +31,8 @@ description: >
 - A command expected to fail is handled where it runs, with `if !` or
   `|| true`, so errexit stays on.
 
----
-
-## Formatting
+Formatting
+----------
 
 The house style is:
 
@@ -52,19 +51,18 @@ A blank line separates a compound command (`if`, `for`, `while`, `case`)
 from the statements before and after it, unless it opens or closes the
 enclosing block.
 
----
+Variables
+---------
 
-## Variables
-
-- **Braces on named variables, always quoted:** `"${name}"`. Positional and
+- **Braces on named variables, always quoted**: `"${name}"`. Positional and
   special parameters stay bare: `$1`, `$#`, `"$@"`. The one exception is
   what `shfmt -s` removes: quotes around a lone expansion inside bash's
   `[[ ]]`, where they are not needed.
-- **Upper case is reserved for the environment:** variables the user is
+- **Upper case is reserved for the environment**: variables the user is
   expected to provide or change (`FFMPEG`, `OUTPUT`, `BITRATE`), and
   standard ones (`HOME`, `TMPDIR`, `XDG_CONFIG_HOME`). Everything the script
   defines for itself is lower case, constants included.
-- **Constants:** `readonly` in sh, `declare -r` in bash
+- **Constants**: `readonly` in sh, `declare -r` in bash
   (`readonly list="${work}/concat.txt"`).
 - **In bash, declare what a variable is** when it matters: `declare -a` for
   an array, `declare -A` for an associative array, `declare -i` for an
@@ -78,14 +76,13 @@ enclosing block.
   readonly FFMPEG="${FFMPEG:-ffmpeg}"
   ```
 
-- **No `local` in sh:** POSIX does not define it, and shellcheck warns
+- **No `local` in sh**: POSIX does not define it, and shellcheck warns
   (SC3043). Give function variables names that cannot clash, or make the
   function a subshell, `name() ( … )`, when it must not touch the caller's
   variables.
 
----
-
-## Functions
+Functions
+---------
 
 Every function has a comment: a one-line summary, then one line per
 argument.
@@ -98,11 +95,10 @@ gauge() {
 
 `# $@:` describes all arguments at once. Names are `snake_case`.
 
----
+Output, messages and exit codes
+-------------------------------
 
-## Output, Messages and Exit Codes
-
-- **Always `printf`, never `echo`:** `echo` handles `-n` and backslashes
+- **Always `printf`, never `echo`**: `echo` handles `-n` and backslashes
   differently between shells.
 - **Messages go to stderr** as the program name, a colon and a capitalised
   message:
@@ -111,12 +107,11 @@ gauge() {
   printf '%s: Cannot find %s\n' "${0##*/}" "${MAGICK}" >&2
   ```
 
-- **Exit codes:** 0 for success, 1 for failure, 2 for misuse (an unknown
+- **Exit codes**: 0 for success, 1 for failure, 2 for misuse (an unknown
   option, a missing argument).
 
----
-
-## Command-Line Options
+Command-line options
+--------------------
 
 A script that takes options has:
 
@@ -128,9 +123,8 @@ A script that takes options has:
 
 A script without options needs none of this.
 
----
-
-## Patterns
+Patterns
+--------
 
 - **Temporary files** are made with `mktemp` and removed by a trap:
 
@@ -142,7 +136,7 @@ A script without options needs none of this.
   fi
   ```
 
-- **A fallback for a command that may fail:**
+- **A fallback for a command that may fail**:
 
   ```sh
   if ! branch="$("${GIT}" symbolic-ref --short HEAD 2> /dev/null)"; then
@@ -150,7 +144,7 @@ A script without options needs none of this.
   fi
   ```
 
-- **Whether a command exists:** `command -v name > /dev/null 2>&1`, never
+- **Whether a command exists**: `command -v name > /dev/null 2>&1`, never
   `which`.
 - **Argument lists in sh,** which has no arrays, are built with `set --`.
   In bash, use a `declare -a` array instead:
@@ -169,9 +163,8 @@ A script without options needs none of this.
   `cat`), so a name starting with `-` is not read as an option.
 - **The last command** is run with `exec` when nothing follows it.
 
----
-
-## Checking
+Checking
+--------
 
 Every script passes both, with no findings:
 
@@ -189,9 +182,8 @@ shellcheck script
   chezmoi cat ~/.local/bin/hiew | shellcheck -s sh -
   ```
 
----
-
-## Example
+Example
+-------
 
 ```sh
 #!/bin/sh

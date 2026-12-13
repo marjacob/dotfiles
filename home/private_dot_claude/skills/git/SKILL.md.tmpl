@@ -9,28 +9,28 @@ description: >
   committing or pushing.
 ---
 
-# Git
+Git
+===
 
----
-
-## Commit Messages
+Commit messages
+---------------
 
 Conventional Commits, with a capitalised imperative subject:
 
-```
+```text
 type(scope): Subject
 ```
 
-- **Types:** `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`,
+- **Types**: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`,
   `build`, `ci`, `chore`.
-- **Scope when one fits:** the module the change is about (`queue`,
+- **Scope when one fits**: the module the change is about (`queue`,
   `arena`), or in a dotfiles repo the program being configured (`sway`,
   `totalcmd`). Leave it out when the change spans many or none:
   `build: Add an MSVC toolchain beside mingw-w64`.
 - **Say what the change does, in plain words.** Name a function, file or
   flag only when nothing else would be clear.
 
-  ```
+  ```text
   perf(queue): Stop clearing the slot on dequeue
   test(queue): Outgrow a page on every machine
   refactor(queue): Say what the slot helpers return
@@ -57,7 +57,7 @@ The 50/72 rule is not negotiable:
   decide.
 - Prose paragraphs, no bullet lists of what changed:
 
-  ```
+  ```text
   refactor(main): Read options without getopt
 
   The MSVC runtime has no getopt, so main.c kept the MSVC build from
@@ -72,9 +72,8 @@ The 50/72 rule is not negotiable:
   harness suggests.
 - No "Generated with" lines, emoji or ticket boilerplate.
 
----
-
-## Commit Size
+Commit size
+-----------
 
 - A commit does one thing. Small related changes may share a commit, but
   a refactor, a fix and a new feature do not.
@@ -84,30 +83,28 @@ The 50/72 rule is not negotiable:
   never stage them along with yours. Add paths explicitly, not
   `git add -A`.
 
----
-
-## History
+History
+-------
 
 - **Always linear.** Never create a merge commit. Integrate by rebasing and
   fast-forwarding (`git pull --rebase`, `git merge --ff-only`).
-- **Own repositories:** commit straight to `master`.
-- **Repositories shared with other people:** work on a separate branch.
+- **Own repositories**: commit straight to `master`.
+- **Repositories shared with other people**: work on a separate branch.
 - **Unpushed history** may be rewritten freely: amend, squash, reorder,
   split.
 - **Pushed history** is sometimes rewritten too, but only after asking.
   Then push with `--force-with-lease`, never plain `--force`.
 
----
+Asking first
+------------
 
-## Asking First
-
-| Action | Rule |
-|---|---|
-| Commit a simple, focused change that matches what was discussed | Go ahead |
-| Commit anything else | Ask |
-| Add a commit body | Ask, showing the body |
-| Rewrite unpushed history | Go ahead |
-| Rewrite pushed history | Ask |
-| Push, even a plain fast-forward | Ask |
+| Action                                                          | Rule                  |
+|-----------------------------------------------------------------|-----------------------|
+| Commit a simple, focused change that matches what was discussed | Go ahead              |
+| Commit anything else                                            | Ask                   |
+| Add a commit body                                               | Ask, showing the body |
+| Rewrite unpushed history                                        | Go ahead              |
+| Rewrite pushed history                                          | Ask                   |
+| Push, even a plain fast-forward                                 | Ask                   |
 
 After a commit, say what was committed: hash, subject, and which files.

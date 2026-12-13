@@ -10,7 +10,8 @@ description: >
   idiom apply to any code produced.
 ---
 
-# C Style
+C style
+=======
 
 The user is an expert. Do not explain pointers, structs or basic C semantics
 unless the question is about them.
@@ -18,25 +19,23 @@ unless the question is about them.
 Where a project has its own `.clang-format`, `.editorconfig` or established
 conventions, those win on anything this skill leaves open.
 
----
+Language and toolchain
+----------------------
 
-## Language and Toolchain
-
-- **Standard:** the newest published C standard, adopted as soon as it is
+- **Standard**: the newest published C standard, adopted as soon as it is
   published. Use its features freely, without guards or an older fallback.
   Today that is C23 (`-std=c2x` where the compiler still needs it).
-- **Compilers:** clang first, GCC and mingw-w64 alongside. Windows builds
+- **Compilers**: clang first, GCC and mingw-w64 alongside. Windows builds
   cross-compile with clang against the native WinSDK in `${WINSYSROOT}`.
   Do not write for `cl.exe`.
-- **Warnings are errors:** build with `-Wall -Wextra -Wpedantic -Werror`.
+- **Warnings are errors**: build with `-Wall -Wextra -Wpedantic -Werror`.
 - **Link statically** in most cases, the C runtime included.
-- **Windows means the MSVC CRT:** it has no POSIX. Keep calls such as
+- **Windows means the MSVC CRT**: it has no POSIX. Keep calls such as
   `getopt`, `strndup` or `getcwd` behind `#ifdef _WIN32` and use the CRT or
   Win32 equivalent on the other side, or write the code without them.
 
----
-
-## Formatting
+Formatting
+----------
 
 - **Tabs for indentation, spaces for alignment.** Indent with tab characters
   (width 8) to the block's level, then align with spaces. The code then reads
@@ -48,7 +47,7 @@ conventions, those win on anything this skill leaves open.
 - **Braces on every block**, even a single statement. Never a braceless
   `if`, `else`, `for` or `while`.
 - **The return type goes on its own line**, for definitions and prototypes.
-- **Functions without parameters say `void`:** `size_t vm_page_size(void);`.
+- **Functions without parameters say `void`**: `size_t vm_page_size(void);`.
 - Anything else (brace placement, alignment of consecutive declarations,
   argument wrapping) follows the project's `.clang-format`. When wrapping
   arguments, either all fit on one line or each gets its own.
@@ -67,9 +66,8 @@ make_arena(const size_t size)
 
 The members above are indented with one tab and aligned with spaces.
 
----
-
-## Comments
+Comments
+--------
 
 - `/* block comments */` only, never `//`.
 - Comments say **why**, in plain sentences: an invariant, a platform quirk,
@@ -93,9 +91,8 @@ if (--queue->count == 0) {
 }
 ```
 
----
-
-## Header Layout
+Header layout
+-------------
 
 Top to bottom, each group separated by a blank line:
 
@@ -144,9 +141,8 @@ make_text(void)
 }
 ```
 
----
-
-## Naming
+Naming
+------
 
 - `snake_case` for functions, variables and struct members.
 - Typedef every struct and enum, with a `PascalCase` name: `Arena`, `Text`,
@@ -158,9 +154,8 @@ make_text(void)
 - A variable that feeds an API is named after that API's parameter, even
   when the API's naming differs from ours (`cchWideChar`, `cbMultiByte`).
 
----
-
-## Object Lifecycle
+Object lifecycle
+----------------
 
 - **`make_*` can never fail.** It returns the struct in a known empty state
   and does no work: no allocation, no system call. Every field is spelled
@@ -183,9 +178,8 @@ if (queue_enqueue(&queue, &job) == false) {
 queue_close(&queue); /* safe whatever happened */
 ```
 
----
-
-## `const`
+`const`
+-------
 
 - `const` on every local assigned once, declared at the point of first use.
 - `const` on value and pointer parameters in **definitions**:
@@ -194,9 +188,8 @@ queue_close(&queue); /* safe whatever happened */
 - Storage class, then qualifiers, then type: `static const int`, never
   `const static int`.
 
----
-
-## Comparisons
+Comparisons
+-----------
 
 - **Never use `!`.** Not on booleans, pointers, integers or `BOOL`.
 - Booleans: test plainly when the name reads well (`if (exists)`), otherwise
@@ -205,9 +198,8 @@ queue_close(&queue); /* safe whatever happened */
   out-parameters. Never `if (ptr)`.
 - Integers: compare explicitly: `if (count == 0)`.
 
----
-
-## Control Flow
+Control flow
+------------
 
 - Validate at the top and return early, so the happy path runs straight
   down.
@@ -225,9 +217,8 @@ while (last > root) {
 }
 ```
 
----
-
-## Error Handling
+Error handling
+--------------
 
 - A function that can fail says so in its return value: `false`, `NULL`,
   zero, or an empty value such as `(Text){0}`. Error details never go in
@@ -260,9 +251,8 @@ queue_peek(const Queue *const queue)
 }
 ```
 
----
-
-## Overflow
+Overflow
+--------
 
 Overflow is taken seriously. Wrapped arithmetic on a size is a memory
 safety bug, not an edge case.
@@ -271,18 +261,18 @@ safety bug, not an edge case.
   `+`, `-`, `*`, `/`, `%`, rounding and `++`/`--` goes through a checked
   helper that returns `bool`, reports overflow through the error slot, and
   writes its result only on success.
-- **Conversions are checked both ways:** `int` ↔ `size_t`,
+- **Conversions are checked both ways**: `int` ↔ `size_t`,
   `size_t` → `DWORD`, and so on. Where the type widths make a check
   impossible to fail, compile it out with a preprocessor width comparison
   instead of deleting it.
 - **`count * size` is checked before allocating**, never after.
-- **API results are checked before use:** a negative `int` from `vsnprintf`
+- **API results are checked before use**: a negative `int` from `vsnprintf`
   or a zero from `WideCharToMultiByte` is a failure, not a length.
 - **Raw arithmetic is allowed only where an invariant already bounds the
   values**, such as an offset that can never pass a capacity checked
   earlier. A comment names the invariant. A caller's input is never
   bounded, so a fast unchecked helper never sees it.
-- **Tests cover the edges:** `0`, `1`, `SIZE_MAX`, and the values either
+- **Tests cover the edges**: `0`, `1`, `SIZE_MAX`, and the values either
   side of a page or power-of-two boundary.
 
 ```c
@@ -322,9 +312,8 @@ size_to_int(int *const value, const size_t size)
 }
 ```
 
----
-
-## Cleanup Without `goto`
+Cleanup without `goto`
+----------------------
 
 Never use `goto`. Make teardown safe to run whatever happened, then run it
 unconditionally:
@@ -360,9 +349,8 @@ print_message(const size_t size)
 }
 ```
 
----
-
-## Memory
+Memory
+------
 
 - Arenas (reserve address space up front, commit pages as they are needed)
   suit code that allocates a lot or frees everything at once. They are a
@@ -371,9 +359,8 @@ print_message(const size_t size)
 - Whatever the allocator, a function that allocates temporary memory says
   why in a comment when it is not obvious.
 
----
-
-## Macros
+Macros
+------
 
 - Guard every macro with `#ifndef` / `#endif`.
 - Parenthesise every argument and the whole expansion.
@@ -393,9 +380,8 @@ print_message(const size_t size)
 #endif
 ```
 
----
-
-## Portability
+Portability
+-----------
 
 ```c
 #ifdef _WIN32
@@ -418,14 +404,13 @@ print_message(const size_t size)
 
 ### CRT or `Rtl`/`Nt`
 
-- **Ordinary applications:** use the CRT (`memcpy`, `memset`, `malloc`).
+- **Ordinary applications**: use the CRT (`memcpy`, `memset`, `malloc`).
   Compatibility and less code win.
-- **Minimal executables with few dependencies:** use the `Rtl*` and `Nt*`
+- **Minimal executables with few dependencies**: use the `Rtl*` and `Nt*`
   functions, mostly from ntdll, instead of the CRT.
 
----
-
-## What Not to Do
+What not to do
+--------------
 
 - No `!`, anywhere.
 - No `if (ptr)`, because pointers are compared with `NULL`.

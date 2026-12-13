@@ -9,16 +9,16 @@ description: >
   templates and per-OS differences, applying safely, drift, and chezmoi init.
 ---
 
-# chezmoi
+chezmoi
+=======
 
 The user's home directory is managed by chezmoi. The source of truth is the
 repository in `~/.local/share/chezmoi`, published and shared by every
 machine. A file edited in place is overwritten by the next apply, and never
 reaches the other machines.
 
----
-
-## Before Changing a File
+Before changing a file
+----------------------
 
 Ask chezmoi whether it manages the file:
 
@@ -26,24 +26,23 @@ Ask chezmoi whether it manages the file:
 chezmoi source-path ~/.config/fish/config.fish
 ```
 
-- **Managed:** edit the source it prints, never the file in place.
-- **Not managed:** ask the user whether to add it to chezmoi
+- **Managed**: edit the source it prints, never the file in place.
+- **Not managed**: ask the user whether to add it to chezmoi
   (`chezmoi add`, then edit the source) or to edit it in place.
 
----
-
-## Reading the Source
+Reading the source
+------------------
 
 `.chezmoiroot` points chezmoi at `home/`, which stands for `~`. Names carry
 attributes as prefixes and suffixes:
 
-| In the source | Means |
-|---|---|
-| `dot_` | A leading `.` in the target name |
-| `private_` | Permissions for the owner only |
-| `executable_` | Executable |
-| `empty_` | Kept even when empty |
-| `.tmpl` | A Go template, rendered on apply |
+| In the source                | Means                                   |
+|------------------------------|-----------------------------------------|
+| `dot_`                       | A leading `.` in the target name        |
+| `private_`                   | Permissions for the owner only          |
+| `executable_`                | Executable                              |
+| `empty_`                     | Kept even when empty                    |
+| `.tmpl`                      | A Go template, rendered on apply        |
 | `run_once_`, `run_onchange_` | A script, under `.chezmoiscripts/<os>/` |
 
 - **Template data** comes from `~/.config/chezmoi/chezmoi.yaml`, which
@@ -64,23 +63,22 @@ attributes as prefixes and suffixes:
 - Some targets keep the encoding and line endings of the program that reads
   them (CRLF, ISO-8859). Preserve them.
 
----
-
-## Differences Between Machines
+Differences between machines
+----------------------------
 
 Two kinds, solved two ways.
 
-**Differs by OS, or by something stable on disk:** a condition in the
+**Differs by OS, or by something stable on disk**: a condition in the
 `.tmpl` file or in `home/.chezmoi.yaml.tmpl`:
 
-```
+```gotmpl
 {{- $fontSize := 11 -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $fontSize = 13 -}}
 {{- end -}}
 ```
 
-```
+```gotmpl
 {{- if stat "/opt/winsdk" }}
 export WINSYSROOT=/opt/winsdk
 {{- end }}
@@ -91,7 +89,7 @@ keep it out of the repository. The shared config includes a local file or a
 drop-in folder through the program's own include mechanism, and chezmoi
 manages only the include:
 
-```
+```text
 # ~/.config/kanshi/config
 include ~/.config/kanshi/config.d/*.conf
 ```
@@ -109,9 +107,8 @@ Using
 `.chezmoi.username` to build a path at render time is fine, since the value
 never reaches the repository.
 
----
-
-## Applying
+Applying
+--------
 
 After changing the source, apply what you changed, and only that:
 
@@ -124,8 +121,8 @@ chezmoi apply ~/.config/fish/config.fish
 changed since the last apply, and the second whether applying will change
 it.
 
-- **Second column only (` M`, ` A`):** apply.
-- **First column too (`MM`):** something changed the file on disk, often the
+- **Second column only (` M`, ` A`)**: apply.
+- **First column too (`MM`)**: something changed the file on disk, often the
   program itself. Look at `chezmoi diff`. Usually the source should win:
   apply with `--force`. If the change on disk looks deliberate or
   important, show it to the user and ask whether to bring it into the
@@ -133,9 +130,8 @@ it.
 - **Anything you did not expect** in the paths you changed is a reason to
   stop and ask.
 
----
-
-## chezmoi init
+chezmoi init
+------------
 
 When chezmoi warns that the config file template has changed, `chezmoi init`
 regenerates the config. It can silently undo a value someone set by hand,
@@ -147,12 +143,11 @@ chezmoi execute-template --init \
 	| diff ~/.config/chezmoi/chezmoi.yaml -
 ```
 
-- **No difference, or only line endings:** run `chezmoi init`.
-- **A value would change:** ask. If the current value is the one wanted,
+- **No difference, or only line endings**: run `chezmoi init`.
+- **A value would change**: ask. If the current value is the one wanted,
   put it into the template as a condition instead of losing it.
 
----
-
-## Afterwards
+Afterwards
+----------
 
 The source is a Git repository. Commit as the `git` skill says.
