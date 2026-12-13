@@ -52,7 +52,7 @@ Layout
 Makefile
 mk/            modules, always
 src/           sources and headers
-obj/           objects, dependency files, the command log
+obj/           objects and the files that track the build
 bin/           the program
 ```
 
@@ -159,7 +159,7 @@ objects := $(sources:$(SRCDIR)/%.c=$(OBJDIR)/%.$(platform_triple).o)
 ```make
 triple := $(OBJDIR)/triple
 
-# Rewritten only when the triple changes, which forces the program to relink.
+# Rewritten only when the triple changes so that the program relinks.
 ifneq ($(file < $(triple)),$(platform_triple))
 $(file > $(triple),$(platform_triple))
 endif
@@ -603,7 +603,7 @@ garbage := $(clangd_fragments) $(depends) $(objects) $(program)
 garbage += $(flags_for_compiler) $(flags_for_linker) $(source_list) $(triple)
 garbage += $(OUTDIR)/$(TARGET).pdb
 
-# Rewritten only when the triple changes, which forces the program to relink.
+# Rewritten only when the triple changes so that the program relinks.
 ifneq ($(file < $(triple)),$(platform_triple))
 $(file > $(triple),$(platform_triple))
 endif
