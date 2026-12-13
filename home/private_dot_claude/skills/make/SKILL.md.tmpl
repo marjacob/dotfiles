@@ -309,21 +309,31 @@ distclean:
 - `install` goes to `.local/bin` in the user's home on every system, so one
   directory on `PATH` covers every program. The machine running make is the
   one being installed on, whatever the compiler targets, so this asks the
-  host (`$(OS)`) rather than the triple. `cmd.exe` sets `USERPROFILE`, not
-  `HOME`. `DESTDIR` is honoured for staging and packaging.
+  host (`$(OS)`) rather than the triple. `DESTDIR` is honoured for staging
+  and packaging.
+- `home.mk` makes sure `HOME` is set, because `cmd.exe` sets only
+  `USERPROFILE`. An existing `HOME`, as in MSYS or Git Bash, is kept, and
+  since GNU Make exports only variables that came from the environment, the
+  fallback doesn't reach recipes. Every module that uses `HOME` includes it.
+
+```make
+ifndef __HOME_MK__
+__HOME_MK__ := 1
+
+ifeq ($(OS),Windows_NT)
+HOME ?= $(USERPROFILE)
+endif
+
+endif # __HOME_MK__
+```
 
 ```make
 ifndef __INSTALL_MK__
 __INSTALL_MK__ := 1
 
-# The machine running make is the one being installed on, whatever the
-# compiler targets, so this asks the host rather than the triple.
-ifeq ($(OS),Windows_NT)
-PREFIX ?= $(USERPROFILE)/.local
-else
-PREFIX ?= $(HOME)/.local
-endif
+include mk/home.mk
 
+PREFIX ?= $(HOME)/.local
 BINDIR ?= $(PREFIX)/bin
 
 endif # __INSTALL_MK__
@@ -364,6 +374,7 @@ A module adds what an msvc triple needs:
 ifndef __MSVC_MK__
 __MSVC_MK__ := 1
 
+include mk/home.mk
 include mk/platform.mk
 
 # clang for an msvc triple takes its headers and libraries from a WinSDK laid
