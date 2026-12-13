@@ -57,7 +57,9 @@ enclosing block.
 ## Variables
 
 - **Braces on named variables, always quoted:** `"${name}"`. Positional and
-  special parameters stay bare: `$1`, `$#`, `"$@"`.
+  special parameters stay bare: `$1`, `$#`, `"$@"`. The one exception is
+  what `shfmt -s` removes: quotes around a lone expansion inside bash's
+  `[[ ]]`, where they are not needed.
 - **Upper case is reserved for the environment:** variables the user is
   expected to provide or change (`FFMPEG`, `OUTPUT`, `BITRATE`), and
   standard ones (`HOME`, `TMPDIR`, `XDG_CONFIG_HOME`). Everything the script
