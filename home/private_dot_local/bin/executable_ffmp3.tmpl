@@ -1,21 +1,36 @@
-#!/usr/bin/env sh
+#!/bin/sh
 
+# Convert the FLAC files in the current directory to MP3, beside them.
+
+set -o errexit
 set -o nounset
 
+readonly FFMPEG="${FFMPEG:-ffmpeg}"
+
+failed=0
+
 for file in *.flac; do
-  if [ -e "${file}" ]; then
-    (
-      set -x
-      ${FFMPEG:-ffmpeg} \
-        -i "${file}" \
-        -ab 320k \
-        -c:v copy \
-        -fps_mode passthrough \
-        -hide_banner \
-        -id3v2_version 3 \
-        -map_metadata 0 \
-        -y \
-        "${file%.flac}.mp3"
-    )
+  # An unmatched pattern stays as it is, so check that the file exists.
+  if [ ! -e "${file}" ]; then
+    continue
+  fi
+
+  # A failed conversion does not stop the others, only the exit status.
+  if ! (
+    set -x
+    "${FFMPEG}" \
+      -i "${file}" \
+      -ab 320k \
+      -c:v copy \
+      -fps_mode passthrough \
+      -hide_banner \
+      -id3v2_version 3 \
+      -map_metadata 0 \
+      -y \
+      "${file%.flac}.mp3"
+  ); then
+    failed=1
   fi
 done
+
+exit "${failed}"
