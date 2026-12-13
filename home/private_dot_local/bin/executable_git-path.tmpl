@@ -1,17 +1,26 @@
-#!/usr/bin/env bash
+#!/bin/sh
+
+# Print the directory a Git tool should work in, which is the CI workspace
+# under GitHub Actions or GitLab CI and the current directory otherwise.
 
 set -o errexit
 set -o nounset
-set -o pipefail
+
+readonly GIT="${GIT:-git}"
 
 if [ "${GITHUB_ACTIONS:-false}" = "true" ]; then
-  exec echo "${GITHUB_WORKSPACE}"
-elif [ "${GITLAB_CI:-false}" = "true" ]; then
-  exec echo "${CI_PROJECT_DIR}"
+  printf '%s\n' "${GITHUB_WORKSPACE}"
+  exit 0
 fi
 
-if [ "$(git rev-parse --is-inside-work-tree)" = "true" ]; then
-  exec echo "${PWD:-.}"
+if [ "${GITLAB_CI:-false}" = "true" ]; then
+  printf '%s\n' "${CI_PROJECT_DIR}"
+  exit 0
+fi
+
+if [ "$("${GIT}" rev-parse --is-inside-work-tree)" = "true" ]; then
+  printf '%s\n' "${PWD:-.}"
+  exit 0
 fi
 
 exit 1
