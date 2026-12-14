@@ -143,8 +143,21 @@ else
 $(error No support for "$(platform_triple)")
 endif
 
+# A project that builds for some platforms only lists them in platforms.
+ifneq ($(platforms),)
+ifeq ($(filter $(platform),$(platforms)),)
+$(error No support for "$(platform_triple)")
+endif
+endif
+
 endif # __PLATFORM_MK__
 ```
+
+- **A project that builds for some platforms only lists them** in
+  `platforms` before it includes the modules, as in
+  `platforms := darwin linux`, and `platform.mk` refuses the rest. Left
+  unset, every platform is allowed. A narrower need, such as msvc and not
+  mingw, gets its own check on `platform_triple` after the modules.
 
 - **Objects are named after the triple,** so builds for different targets
   never reuse each other's objects:
@@ -477,6 +490,16 @@ everything else follows. Any spelling clang accepts works, because
 word `mingw`. Match on
 `windows` and `msvc`, never on one exact triple. Cygwin reports
 `…-windows-cygnus` and must be refused, since it is POSIX without `_WIN32`.
+
+A project that builds only for Windows sets `CC` in the Makefile with a
+plain `=`, which beats a `CC` exported by the shell, such as `CC=clang`,
+but not one given on the command line:
+
+```make
+CC = clang --target=x86_64-pc-windows-msvc
+
+platforms := windows
+```
 
 A module adds what an msvc triple needs:
 
