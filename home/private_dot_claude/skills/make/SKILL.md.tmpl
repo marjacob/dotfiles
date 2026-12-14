@@ -487,9 +487,9 @@ everything else follows. Any spelling clang accepts works, because
 `-dumpmachine` reports it normalised. Both `x86_64-pc-win32` and
 `x86_64-windows` come back as `…-windows-msvc`, and clang's
 `x86_64-w64-mingw32` comes back as `x86_64-w64-windows-gnu`, without the
-word `mingw`. Match on
-`windows` and `msvc`, never on one exact triple. Cygwin reports
-`…-windows-cygnus` and must be refused, since it is POSIX without `_WIN32`.
+word `mingw`. Match on `windows` and `msvc`, never on one exact triple.
+Cygwin reports `…-windows-cygnus` and must be refused, since it is POSIX
+without `_WIN32`.
 
 A project that builds only for Windows sets `CC` in the Makefile with a
 plain `=`, which beats a `CC` exported by the shell, such as `CC=clang`,
