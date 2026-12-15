@@ -21,6 +21,14 @@ declare -rx shadow_opacity=0.5
 declare -a background=()
 declare -a outputs=()
 
+# Print the active outputs, or nothing while any of them is powered off.
+# A display that is powered off never delivers a frame to capture.
+active_outputs() {
+  timeout 2 swaymsg -t get_outputs -r \
+    | jq -r 'select(all(.[] | select(.active); .power))
+      | .[] | select(.active) | .name'
+}
+
 # Check whether the screen is already locked.
 # swaylock inherits the lock and holds it until the screen unlocks.
 # Only a held lock counts, so a missing flock never prevents locking.
@@ -32,21 +40,6 @@ already_locked() {
   exec 9> "${XDG_RUNTIME_DIR}/swaylock.lock" || return
   flock --conflict-exit-code 75 --nonblock 9
   (($? == 75))
-}
-
-# Print the active outputs, or nothing while any of them is powered off.
-# A display that is powered off never delivers a frame to capture.
-active_outputs() {
-  timeout 2 swaymsg -t get_outputs -r \
-    | jq -r 'select(all(.[] | select(.active); .power))
-      | .[] | select(.active) | .name'
-}
-
-# Print the scale of an output.
-# $1: Output name.
-output_scale() {
-  swaymsg -t get_outputs -r \
-    | jq -r --arg name "$1" '.[] | select(.name == $name) | .scale'
 }
 
 # Center the logo with a shadow on top of the blurred screenshot.
@@ -69,6 +62,13 @@ draw_branding() {
 [bg][shadow] overlay=(W-w)/2:(H-h)/2+${offset}:format=rgb [shaded];
 [shaded][logo] overlay=(W-w)/2:(H-h)/2:format=rgb
 EOF
+}
+
+# Print the scale of an output.
+# $1: Output name.
+output_scale() {
+  swaymsg -t get_outputs -r \
+    | jq -r --arg name "$1" '.[] | select(.name == $name) | .scale'
 }
 
 # Write a blurred screenshot of an output to the work directory.
