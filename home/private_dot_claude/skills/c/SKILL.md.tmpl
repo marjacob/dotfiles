@@ -215,6 +215,62 @@ Control flow
   down.
 - At most three scopes deep in a function. Deeper logic becomes a helper.
 - A function does one thing. Splitting is preferred to nesting.
+- **One test per `if`.** A condition joins at most two tests with one `&&`
+  or one `||`, never both. Anything longer becomes sequential `if`s, which
+  suit early returns, or nested ones, within the three-scope limit:
+
+```c
+if (path == NULL) {
+	return false;
+}
+
+if (length == 0) {
+	return false;
+}
+
+if (is_absolute(path)) {
+	if (has_drive(path)) {
+		…
+	}
+}
+```
+
+- **When every failure ends the same way,** nest the success path in
+  single-test `if`s and let the failures fall through to one fallback
+  `return`, rather than returning the fallback from each:
+
+```c
+static UINT
+get_dpi(const HWND window)
+{
+	const HDC dc = GetDC(window);
+
+	if (dc != NULL) {
+		const int pixels = GetDeviceCaps(dc, LOGPIXELSX);
+
+		ReleaseDC(window, dc);
+
+		UINT dpi = 0;
+
+		if (IntToUInt(pixels, &dpi) == S_OK) {
+			if (dpi > 0) {
+				return dpi;
+			}
+		}
+	}
+
+	return USER_DEFAULT_SCREEN_DPI;
+}
+```
+
+- **The conditional operator is used sparingly,** for a short choice between
+  two plain values. It is never nested and never has side effects, and
+  anything more becomes an `if`:
+
+```c
+const char *const unit = (count == 1) ? "item" : "items";
+```
+
 - A `case` with statements that falls into the next one ends with
   `[[fallthrough]];`, because the build rejects it otherwise
   (`-Wimplicit-fallthrough`).
