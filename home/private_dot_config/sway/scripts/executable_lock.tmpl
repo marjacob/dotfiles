@@ -13,6 +13,9 @@ umask 077
 
 declare -r blur_timeout=3
 declare -rx branding="${HOME}/.branding.svg"
+declare -rx caption="${USER:-}@${HOSTNAME}"
+declare -rx caption_font={{ .font.name | squote }}
+declare -rx caption_size=20
 declare -rx screen_blur=30
 declare -rx shadow_blur=10
 declare -rx shadow_offset=4
@@ -64,6 +67,26 @@ draw_branding() {
 EOF
 }
 
+# Draw the user and host name centered at the bottom of the screen.
+# $1: Output scale.
+draw_caption() {
+  declare -r IFS=:
+  declare -r size="${caption_size}*$1"
+
+  declare -a options=(
+    "font='${caption_font}'"
+    "fontcolor=white"
+    "fontsize=${size}"
+    "shadowcolor=black@${shadow_opacity}"
+    "shadowy=2"
+    "text='${caption}'"
+    "x=(w-tw)/2"
+    "y=h-th-${size}"
+  )
+
+  printf 'drawtext=%s' "${options[*]}"
+}
+
 # Print the scale of an output.
 # $1: Output name.
 output_scale() {
@@ -93,6 +116,9 @@ render_background() {
       inputs+=(-i "${logo}")
     fi
   fi
+
+  # The comma continues the last chain, which works since it has no label.
+  filter+=",$(draw_caption "${scale}")"
 
   # Output options such as the PNG compression level follow the inputs.
   ffmpeg \
@@ -126,7 +152,11 @@ fi
 # Outputs are blurred in parallel so more displays do not slow down locking.
 if ((${#outputs[@]})); then
   # timeout kills the whole process group, so no step outlives the limit.
-  export -f draw_branding output_scale render_background
+  export -f \
+    draw_branding \
+    draw_caption \
+    output_scale \
+    render_background
 
   for output in "${outputs[@]}"; do
     # shellcheck disable=SC2016
