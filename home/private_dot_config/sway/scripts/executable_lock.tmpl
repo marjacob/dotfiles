@@ -52,7 +52,7 @@ output_scale() {
 # Center the logo with a shadow on top of the blurred screenshot.
 # $1: Output scale.
 # $2: Screen blur filter.
-branding_filter() {
+draw_branding() {
   declare -r blur="${shadow_blur}*$1"
   declare -r offset="${shadow_offset}*$1"
 
@@ -75,7 +75,7 @@ EOF
 # It is renamed into place only after every step succeeds, so an unblurred
 # screenshot never shows.
 # $1: Output name.
-blur_output() {
+render_background() {
   declare -r logo="${workdir}/$1.logo.png"
   declare -r raw="${workdir}/$1.raw.jpg"
   declare -r scale="$(output_scale "$1")"
@@ -89,7 +89,7 @@ blur_output() {
   if [[ -r ${branding} ]]; then
     # A broken logo leaves the screenshot blurred without it.
     if rsvg-convert --output "${logo}" --zoom "${scale}" "${branding}"; then
-      filter="$(branding_filter "${scale}" "${filter}")"
+      filter="$(draw_branding "${scale}" "${filter}")"
       inputs+=(-i "${logo}")
     fi
   fi
@@ -126,11 +126,11 @@ fi
 # Outputs are blurred in parallel so more displays do not slow down locking.
 if ((${#outputs[@]})); then
   # timeout kills the whole process group, so no step outlives the limit.
-  export -f blur_output branding_filter output_scale
+  export -f draw_branding output_scale render_background
 
   for output in "${outputs[@]}"; do
     # shellcheck disable=SC2016
-    timeout "${blur_timeout}" bash -c 'blur_output "$1"' _ "${output}" &
+    timeout "${blur_timeout}" bash -c 'render_background "$1"' _ "${output}" &
   done
 
   wait
