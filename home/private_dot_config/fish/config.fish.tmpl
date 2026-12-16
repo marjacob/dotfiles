@@ -20,6 +20,9 @@ set -gx WINSYSROOT /opt/winsdk
 {{- end }}
 {{- if eq .chezmoi.os "linux" }}
 set -gx XKB_DEFAULT_LAYOUT {{ .xkb.layout }}
+{{-   if lookPath "sway" }}
+set -gx _JAVA_AWT_WM_NONREPARENTING 1
+{{-   end }}
 {{- end }}
 
 {{- if eq .chezmoi.os "darwin" }}

@@ -32,6 +32,9 @@ export WINSYSROOT=/opt/winsdk
 {{- end }}
 {{- if eq .chezmoi.os "linux" }}
 export XKB_DEFAULT_LAYOUT={{ .xkb.layout }}
+{{-   if lookPath "sway" }}
+export _JAVA_AWT_WM_NONREPARENTING=1
+{{-   end }}
 {{- end }}
 
 {{- if eq .chezmoi.os "darwin" }}
