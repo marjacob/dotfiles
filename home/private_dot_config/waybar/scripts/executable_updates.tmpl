@@ -1,0 +1,35 @@
+#!/bin/sh
+
+# Print pending package updates for Waybar as JSON, with the count as the text
+# and the packages as the tooltip. Prints nothing while nothing waits, which
+# hides the module.
+
+set -o errexit
+set -o nounset
+
+readonly XBPS_INSTALL="${XBPS_INSTALL:-xbps-install}"
+
+# A tooltip taller than the screen is unreadable, so a long list is cut.
+readonly limit=40
+
+updates="$("${XBPS_INSTALL}" -un)"
+
+if [ -z "${updates}" ]; then
+  exit 0
+fi
+
+exec jq -cn --arg updates "${updates}" --argjson limit "${limit}" '
+  def overflow:
+    if length > $limit then
+      ["… and \(length - $limit) more"]
+    else
+      []
+    end;
+
+  # Each line starts with the package and its version, such as firefox-162.0_1.
+  [$updates | split("\n")[] | split(" ")[0]]
+  | sort
+  | {
+      text: "\(length)",
+      tooltip: (.[:$limit] + overflow | join("\n"))
+    }'

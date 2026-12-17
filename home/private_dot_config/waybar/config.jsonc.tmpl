@@ -55,12 +55,13 @@
 	},
 {{- if and (eq .chezmoi.os "linux") (stat "/etc/cron.daily/xbps-sync") }}
 
-	// Hidden if nothing waits. A daily cron job fetches the package index.
+	// Hides while nothing waits and lists the packages on hover.
 	"custom/updates": {
-		"exec": "xbps-install -un | wc -l | sed '/^0$/d'",
+		"exec": "${HOME}/.config/waybar/scripts/updates",
+		"return-type": "json",
+		"escape": true,
 		"interval": 1800,
-		"format": "↑ {}",
-		"tooltip": false
+		"format": "↑ {}"
 	},
 {{- end }}
 
