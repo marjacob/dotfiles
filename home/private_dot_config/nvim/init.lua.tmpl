@@ -403,7 +403,7 @@ local source_by_lang = {
 
 -- Looks for the matching header or source file next to the current one.
 local function switch_source_header_by_name()
-  local basename = vim.fn.expand("%<")
+  local basename = vim.fn.expand("%:t:r")
   local extension = vim.fn.expand("%:e")
   local filetype = vim.bo.filetype
   local candidates = vim.tbl_contains(header_by_lang[filetype] or {}, extension)

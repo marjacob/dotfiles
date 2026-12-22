@@ -376,7 +376,7 @@ const s:source_by_language = {
       \ }
 
 function! s:switch_source_header()
-  const l:basename  = expand('%<')
+  const l:basename  = expand('%:t:r')
   const l:extension = expand('%:e')
 
   " Switch to header or source based on the current extension.
