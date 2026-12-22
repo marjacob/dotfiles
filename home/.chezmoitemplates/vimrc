@@ -310,9 +310,11 @@ function! s:switch_buffer(id, result)
 endfunction
 
 function! s:select_buffer()
+  let l:alternate = bufnr('#')
   let l:captions = []
-  let l:current = 0
   let l:identifiers = []
+  let l:other = 0
+  let l:selected = 0
 
   for l:buffer in range(1, bufnr('$'))
     if buflisted(l:buffer)
@@ -322,15 +324,25 @@ function! s:select_buffer()
         let l:caption = '[Buffer #' .. l:buffer .. ']'
       endif
 
-      call add(l:captions, l:caption)
+      let l:marker = l:buffer == bufnr('%') ? '▶ ' : '  '
+
+      call add(l:captions, l:marker .. l:caption)
       call add(l:identifiers, l:buffer)
 
-      " Save the menu index that corresponds to the current buffer.
-      if l:buffer == bufnr('%')
-        let l:current = len(l:captions)
+      if l:buffer == l:alternate
+        let l:selected = len(l:captions)
+      endif
+
+      if l:buffer != bufnr('%') && l:other == 0
+        let l:other = len(l:captions)
       endif
     endif
   endfor
+
+  " Start on the alternate buffer, or any other one, so that Enter switches.
+  if l:selected == 0
+    let l:selected = l:other
+  endif
 
   if len(l:captions) > 1
     const l:popup = popup_menu(l:captions, #{
@@ -342,10 +354,7 @@ function! s:select_buffer()
 
     let s:buffers[l:popup] = copy(l:identifiers)
 
-    " Make sure that the current buffer is initially selected.
-    if l:current > 0
-      call win_execute(l:popup, 'call cursor(' .. l:current .. ', 1)')
-    endif
+    call win_execute(l:popup, 'call cursor(' .. l:selected .. ', 1)')
 
     call popup_show(l:popup)
   endif
