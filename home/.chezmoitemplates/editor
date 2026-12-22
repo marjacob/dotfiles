@@ -3,6 +3,9 @@
 nvim
 {{- else if lookPath "vim" -}}
 vim
+{{- /* Git for Windows bundles a Vim that only its own PATH finds. */ -}}
+{{- else if eq .chezmoi.os "windows" -}}
+vim
 {{- else -}}
 vi
 {{- end -}}

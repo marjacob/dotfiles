@@ -4,7 +4,7 @@
 	email = {{ .git.mail }}
 	name = {{ .git.user }}
 [core]
-	editor = vim
+	editor = {{ includeTemplate "editor" . }}
 {{- $bc := lookPath "bcomp" -}}
 {{- if not $bc -}}
 {{-   if eq .chezmoi.os "darwin" -}}
