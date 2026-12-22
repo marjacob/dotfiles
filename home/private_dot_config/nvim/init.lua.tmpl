@@ -401,23 +401,8 @@ local source_by_lang = {
   cpp = { "c++", "cc", "cpp", "cxx", "c" },
 }
 
-local function switch_source_header()
-  if vim.lsp.get_clients({ bufnr = 0, name = "clangd" })[1] then
-    vim.lsp.buf_request(
-      0,
-      ---@diagnostic disable-next-line: param-type-mismatch
-      "textDocument/switchSourceHeader",
-      { uri = vim.uri_from_bufnr(0) },
-      function(err, result)
-        if not err and result then
-          vim.cmd("edit " .. vim.uri_to_fname(result))
-          return
-        end
-      end
-    )
-    return
-  end
-
+-- Looks for the matching header or source file next to the current one.
+local function switch_source_header_by_name()
   local basename = vim.fn.expand("%<")
   local extension = vim.fn.expand("%:e")
   local filetype = vim.bo.filetype
@@ -433,6 +418,29 @@ local function switch_source_header()
       return
     end
   end
+end
+
+-- Asks clangd for the matching file, and looks for it by name otherwise.
+local function switch_source_header()
+  if vim.lsp.get_clients({ bufnr = 0, name = "clangd" })[1] == nil then
+    switch_source_header_by_name()
+    return
+  end
+
+  vim.lsp.buf_request(
+    0,
+    ---@diagnostic disable-next-line: param-type-mismatch
+    "textDocument/switchSourceHeader",
+    { uri = vim.uri_from_bufnr(0) },
+    function(err, result)
+      if err == nil and result ~= nil then
+        vim.cmd("edit " .. vim.fn.fnameescape(vim.uri_to_fname(result)))
+        return
+      end
+
+      switch_source_header_by_name()
+    end
+  )
 end
 
 --------------------------------------------------------------------------------
