@@ -350,6 +350,7 @@ function! s:select_buffer()
           \ hidden: v:true,
           \ highlight: 'LineNr',
           \ padding: [0, 1, 0, 1],
+          \ title: 'Buffers',
           \ })
 
     let s:buffers[l:popup] = copy(l:identifiers)
@@ -475,9 +476,11 @@ augroup vimrc.custom
         \ redraw!  |
         \ redrawstatus!
 
+  " With termguicolors, Vim still takes underline from cterm, unlike Neovim.
   autocmd ColorScheme *
+        \ highlight CursorLine cterm=NONE            |
         \ highlight! link Pmenu         LineNr       |
-        \ highlight! link PopupSelected CursorLineNr |
+        \ highlight! link PopupSelected CursorLine   |
         \ highlight! link StatusLine    LineNr       |
         \ highlight! link StatusLineNC  Title
 
