@@ -3,7 +3,7 @@
 set -gx BROWSER firefox
 set -gx CC clang
 set -gx CXX clang++
-set -gx EDITOR vim
+set -gx EDITOR {{ includeTemplate "editor" . }}
 set -gx GOPATH {$HOME}/.go
 set -gx HOMEBREW_NO_INSTALL_CLEANUP 0
 set -gx LESS R

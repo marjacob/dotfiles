@@ -1,0 +1,8 @@
+{{- /* The editor to use: Neovim where installed, then Vim, then vi. */ -}}
+{{- if lookPath "nvim" -}}
+nvim
+{{- else if lookPath "vim" -}}
+vim
+{{- else -}}
+vi
+{{- end -}}

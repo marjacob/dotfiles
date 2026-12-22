@@ -15,7 +15,7 @@ search() {
 export BROWSER=firefox
 export CC=clang
 export CXX=clang++
-export EDITOR=vim
+export EDITOR={{ includeTemplate "editor" . }}
 export GOPATH=${HOME}/.go
 export HOMEBREW_NO_INSTALL_CLEANUP=0
 export LESS=R
