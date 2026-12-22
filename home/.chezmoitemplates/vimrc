@@ -474,7 +474,7 @@ augroup vimrc.custom
 
   autocmd FileType c,cpp
         \ setlocal cindent                        |
-        \ nnoremap <silent> <Leader>e
+        \ nnoremap <buffer> <silent> <Leader>e
         \   :call <SID>switch_source_header()<CR> |
         \ syntax keyword Keyword countof offsetof |
         \ if executable('clang-format')           |
