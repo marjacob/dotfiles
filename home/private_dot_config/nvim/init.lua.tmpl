@@ -206,6 +206,145 @@ vim.keymap.set({ "n", "v" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true })
 vim.keymap.set({ "n", "v" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true })
 
 --------------------------------------------------------------------------------
+-- Picker
+
+-- Floating-window picker that overrides the default vim.ui.select.
+---@diagnostic disable-next-line: duplicate-set-field
+function vim.ui.select(items, options, on_choice)
+  local function picking()
+    for _, id in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.b[id].is_picker then
+        return true
+      end
+    end
+    return false
+  end
+
+  ---@class SelectOptions : vim.ui.select.Opts
+  ---@field default_index? integer
+  ---@cast options SelectOptions
+
+  options = options or {}
+  on_choice = on_choice or function() end
+
+  if picking() then
+    on_choice(nil, nil)
+    return
+  end
+
+  if #items == 0 then
+    on_choice(nil, nil)
+    return
+  end
+
+  local formatter = options.format_item or tostring
+  local lines = {}
+
+  for i, item in ipairs(items) do
+    lines[i] = formatter(item)
+  end
+
+  local height = math.min(#lines, math.floor(vim.o.lines * 0.6))
+  -- A window needs a width of at least 1, even for empty items.
+  local width = 1
+
+  for _, line in ipairs(lines) do
+    width = math.max(width, vim.fn.strdisplaywidth(line))
+  end
+
+  if options.prompt then
+    width = math.max(width, vim.fn.strdisplaywidth(options.prompt))
+  end
+
+  local origin_win = vim.api.nvim_get_current_win()
+
+  local buffer = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, lines)
+  vim.bo[buffer].modifiable = false
+  vim.bo[buffer].bufhidden = "wipe"
+  vim.b[buffer].is_picker = true
+
+  local win = vim.api.nvim_open_win(buffer, true, {
+    relative = "editor",
+    row = math.floor((vim.o.lines - height) / 2),
+    col = math.floor((vim.o.columns - width) / 2),
+    width = width,
+    height = height,
+    style = "minimal",
+    border = "rounded",
+    title = options.prompt,
+  })
+
+  vim.wo[win].cursorline = true
+  vim.api.nvim_win_set_cursor(win, { options.default_index or 1, 0 })
+
+  local function close()
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_close(win, true)
+    end
+  end
+
+  local function restore_origin()
+    if vim.api.nvim_win_is_valid(origin_win) then
+      vim.api.nvim_set_current_win(origin_win)
+    end
+  end
+
+  local done = false
+
+  -- Closes the picker and answers once, however many ways it is closed.
+  local function finish(item, row, restore)
+    if done then
+      return
+    end
+
+    done = true
+    close()
+
+    if restore then
+      restore_origin()
+    end
+
+    on_choice(item, row)
+  end
+
+  local function pick()
+    local row = vim.api.nvim_win_get_cursor(win)[1]
+    finish(items[row], row, true)
+  end
+
+  local function cancel()
+    finish(nil, nil, true)
+  end
+
+  -- Leaving the picker cancels it, so a hidden one can't block the next.
+  vim.api.nvim_create_autocmd("WinLeave", {
+    buffer = buffer,
+    once = true,
+    callback = function()
+      vim.schedule(function()
+        finish(nil, nil, false)
+      end)
+    end,
+  })
+
+  local map_options = { buffer = buffer, silent = true, nowait = true }
+
+  vim.keymap.set("n", "<C-C>", cancel, map_options)
+  vim.keymap.set("n", "<C-P>", cancel, map_options)
+  vim.keymap.set("n", "<CR>", pick, map_options)
+  vim.keymap.set("n", "<Esc>", cancel, map_options)
+  vim.keymap.set("n", "<F10>", cancel, map_options)
+  vim.keymap.set("n", "<S-Tab>", "k", map_options)
+  vim.keymap.set("n", "<Space>", pick, map_options)
+  vim.keymap.set("n", "<Tab>", "j", map_options)
+  vim.keymap.set("n", "e", pick, map_options)
+  vim.keymap.set("n", "i", pick, map_options)
+  vim.keymap.set("n", "o", pick, map_options)
+  vim.keymap.set("n", "q", cancel, map_options)
+end
+
+--------------------------------------------------------------------------------
 -- Buffer switcher
 
 vim.keymap.set("n", "<C-P>", function()
