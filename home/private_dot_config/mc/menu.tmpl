@@ -1,5 +1,7 @@
 {{- /* vim: set ft=conf: */ -}}
 
+{{- $trash := includeTemplate "mc/trash" . -}}
+
 {{- $clip  := true      -}}
 {{- $copy  := "pbcopy"  -}}
 {{- $paste := "pbpaste" -}}
@@ -102,4 +104,13 @@ Y       Concatenate tagged file contents to clipboard
             exit 1
         fi
         cat %t | {{ $copy }}
+{{- end }}
+
+{{- if $trash }}
+
++ t t | ! f ..
+t       Move to Trash
+        for file in %s ; do
+            {{ $trash }} "./$file"
+        done
 {{- end }}

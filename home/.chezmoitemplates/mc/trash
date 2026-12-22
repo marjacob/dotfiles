@@ -1,0 +1,6 @@
+{{- /* The command that moves files to the Trash, or nothing. */ -}}
+{{- if lookPath "trash" -}}
+trash
+{{- else if lookPath "gio" -}}
+gio trash
+{{- end -}}
