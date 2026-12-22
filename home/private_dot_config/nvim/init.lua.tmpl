@@ -354,7 +354,7 @@ vim.keymap.set("n", "<C-P>", function()
   local buffers = {}
   local other_index = nil
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(b) and vim.bo[b].buflisted then
+    if vim.bo[b].buflisted then
       local name = vim.api.nvim_buf_get_name(b)
       if name == "" then
         name = string.format("[Buffer #%d]", b)
