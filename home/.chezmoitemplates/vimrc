@@ -13,7 +13,6 @@ scriptencoding utf-8
 set autoread                                               " reload on change
 set backspace=eol,indent,start                             " use backspace
 set belloff=all                                            " no bell
-set cindent                                                " indent c source
 set colorcolumn=+1                                         " highlight next
 set complete-=i                                            " faster completion
 set display+=lastline                                      " show partial line
@@ -474,6 +473,7 @@ augroup vimrc.custom
         \ highlight! link StatusLineNC  Title
 
   autocmd FileType c,cpp
+        \ setlocal cindent                        |
         \ nnoremap <silent> <Leader>e
         \   :call <SID>switch_source_header()<CR> |
         \ syntax keyword Keyword countof offsetof |
