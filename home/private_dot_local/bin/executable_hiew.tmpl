@@ -25,6 +25,34 @@ readonly user={{ .chezmoi.username | squote }}
 
 readonly hiew="${drive_c}/users/${user}/AppData/Local/Programs/Hiew/hiew.exe"
 
+# Restore the terminal's own palette, foreground and background.
+vga_disable() {
+  printf '\033]104\007\033]110\007\033]111\007'
+}
+
+# Switch the terminal to the VGA palette that Hiew's colours are made for.
+vga_enable() {
+  printf '\033]4;%s\007' \
+    '0;#000000' \
+    '1;#800000' \
+    '2;#008000' \
+    '3;#808000' \
+    '4;#000080' \
+    '5;#800080' \
+    '6;#008080' \
+    '7;#c0c0c0' \
+    '8;#808080' \
+    '9;#ff0000' \
+    '10;#00ff00' \
+    '11;#ffff00' \
+    '12;#0000ff' \
+    '13;#ff00ff' \
+    '14;#00ffff' \
+    '15;#ffffff'
+  # Wine resets all attributes for grey text, so blue must be the default.
+  printf '\033]10;#c0c0c0\007\033]11;#000080\007'
+}
+
 if [ ! -f "${hiew}" ]; then
   printf '%s: Hiew not found at %s\n' "${0##*/}" "${hiew}" >&2
   exit 1
@@ -41,4 +69,13 @@ for argument in "$@"; do
   set -- "$@" "${argument}"
 done
 
-exec "${WINE}" "${hiew}" "$@"
+# Only a terminal gets the palette, and it gets its own back however Hiew ends.
+if [ -t 1 ]; then
+  vga_enable
+  trap vga_disable EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+fi
+
+"${WINE}" "${hiew}" "$@"
