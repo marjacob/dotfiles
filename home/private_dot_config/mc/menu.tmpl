@@ -106,6 +106,17 @@ Y       Concatenate tagged file contents to clipboard
         cat %t | {{ $copy }}
 {{- end }}
 
++ t r & ! t t
+f       Follow the file as it grows (Ctrl-C stops)
+        tail -f %f
+
+{{- if lookPath "hiew" }}
+
++ t r & ! t t
+x       Open in Hacker's View
+        hiew %f
+{{- end }}
+
 {{- if $trash }}
 
 + t t | ! f ..
