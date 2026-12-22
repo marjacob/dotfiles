@@ -1,0 +1,15 @@
+{{- /* vim: set ft=fish: */ -}}
+
+# Claude Code keeps its login in the keychain, which SSH leaves locked.
+function claude --description 'Run Claude Code with the keychain unlocked'
+    set -l keychain {$HOME}/Library/Keychains/login.keychain-db
+
+    if set -q SSH_CONNECTION
+        if not security show-keychain-info {$keychain} 2>/dev/null
+            security unlock-keychain {$keychain}
+            or return
+        end
+    end
+
+    command claude $argv
+end
