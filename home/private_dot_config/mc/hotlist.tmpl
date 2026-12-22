@@ -7,17 +7,17 @@
 {{-   $trash = printf "%s/.Trash" $home -}}
 {{- end -}}
 
-ENTRY "Home"               URL "{{ $home }}"
 {{- if stat $chezmoi }}
 ENTRY "Chezmoi"            URL "{{ $chezmoi }}"
 {{- end }}
+ENTRY "Desktop"            URL "{{ $home }}/Desktop"
+ENTRY "Downloads"          URL "{{ $home }}/Downloads"
+ENTRY "Home"               URL "{{ $home }}"
+ENTRY "Midnight Commander" URL "{{ $home }}/.config/mc"
 {{- if stat (printf "%s/src" $home) }}
 ENTRY "Source"             URL "{{ $home }}/src"
 {{- end }}
-ENTRY "Desktop"            URL "{{ $home }}/Desktop"
-ENTRY "Downloads"          URL "{{ $home }}/Downloads"
 ENTRY "Temp"               URL "/tmp"
-ENTRY "Midnight Commander" URL "{{ $home }}/.config/mc"
 {{- if stat $trash }}
 ENTRY "Trash"              URL "{{ $trash }}"
 {{- end }}
@@ -26,16 +26,16 @@ ENTRY "Trash"              URL "{{ $trash }}"
 
 GROUP "System"
     ENTRY "/etc"       URL "/etc"
-    ENTRY "/var/log"   URL "/var/log"
     ENTRY "/usr/share" URL "/usr/share"
+    ENTRY "/var/log"   URL "/var/log"
 ENDGROUP
 {{- end }}
 
 {{- if eq .chezmoi.os "darwin" }}
 
 GROUP "macOS"
-    ENTRY "Library"             URL "{{ $home }}/Library"
     ENTRY "Application Support" URL "{{ $home }}/Library/Application Support"
     ENTRY "Applications"        URL "/Applications"
+    ENTRY "Library"             URL "{{ $home }}/Library"
 ENDGROUP
 {{- end }}
