@@ -4,44 +4,46 @@
 -- Settings
 
 vim.opt.clipboard = "unnamed,unnamedplus"
-vim.opt.colorcolumn = "+1" -- highlight next
-vim.opt.completeopt = "menuone,noinsert,popup,fuzzy" -- completion UX
-vim.opt.display:append("truncate") -- mark truncation
-vim.opt.fillchars:append({ vert = " " }) -- no separators
-vim.opt.formatoptions:append("ro") -- continue comments
-vim.opt.foldenable = false -- no code folding
-vim.opt.ignorecase = true -- ignore pattern case
-vim.opt.infercase = true -- guess casing
-vim.opt.laststatus = 2 -- per-window statusline
+vim.opt.colorcolumn = "+1"
+vim.opt.completeopt = "menuone,noinsert,popup,fuzzy"
+vim.opt.display:append("truncate")
+vim.opt.fillchars:append({ vert = " " })
+vim.opt.formatoptions:append("ro")
+vim.opt.foldenable = false
+vim.opt.ignorecase = true
+vim.opt.infercase = true
+vim.opt.laststatus = 2
 vim.opt.listchars:append({ extends = ">", precedes = "<" })
-vim.opt.mouse = "a" -- also command + help
-vim.opt.number = true -- use line numbers
-vim.opt.numberwidth = 5 -- line number columns
-vim.opt.report = 0 -- always report
-vim.opt.scrolloff = 1 -- lines from cursor
-vim.opt.shiftwidth = 0 -- use tabstop value
-vim.opt.shortmess:append("I") -- no intro message
-vim.opt.showmode = false -- statusline shows it
-vim.opt.sidescrolloff = 2 -- columns from cursor
-vim.opt.smartcase = true -- use case for upper
-vim.opt.splitbelow = true -- split below
-vim.opt.splitright = true -- split right
-vim.opt.swapfile = false -- no swap file
-vim.opt.textwidth = 80 -- max text width
-vim.opt.ttimeoutlen = 100 -- wait 100 ms
-vim.opt.undofile = true -- persistent undo
-vim.opt.updatetime = 500 -- ms until CursorHold
-vim.opt.virtualedit = "block" -- block mode
-vim.opt.wildmode = "list:longest,full" -- autocompletion
-vim.opt.wrap = false -- no line wrap
+vim.opt.mouse = "a"
+vim.opt.number = true
+vim.opt.numberwidth = 5
+vim.opt.report = 0
+vim.opt.scrolloff = 1
+vim.opt.shiftwidth = 0
+vim.opt.shortmess:append("I")
+vim.opt.showmode = false
+vim.opt.sidescrolloff = 2
+vim.opt.smartcase = true
+vim.opt.splitbelow = true
+vim.opt.splitright = true
+vim.opt.swapfile = false
+vim.opt.textwidth = 80
+vim.opt.ttimeoutlen = 100
+vim.opt.undofile = true
+vim.opt.updatetime = 500
+vim.opt.virtualedit = "block"
+vim.opt.wildmode = "list:longest,full"
+vim.opt.wrap = false
 
 --------------------------------------------------------------------------------
--- Helper functions
+-- Helpers
 
+-- Returns the buffer's file encoding, falling back to the global encoding.
 function _G.get_encoding()
   return vim.bo.fileencoding ~= "" and vim.bo.fileencoding or vim.o.encoding
 end
 
+-- Returns the name of the current mode, falling back to the mode character.
 function _G.get_mode()
   local modes = {
     ["\22"] = "V-BLOCK",
@@ -59,21 +61,25 @@ function _G.get_mode()
   return modes[vim.fn.mode()] or vim.fn.mode()
 end
 
+-- Strips trailing whitespace from all lines in the buffer.
 local function strip_trailing_whitespace()
   local view = vim.fn.winsaveview()
   vim.cmd([[keeppatterns %s/\s\+$//e]])
   vim.fn.winrestview(view)
 end
 
+-- Formats the entire buffer using the configured formatter.
 local function format_buffer()
   local view = vim.fn.winsaveview()
   vim.cmd.normal({ "gggqG", bang = true })
   vim.fn.winrestview(view)
 end
 
+-- Autocommand group for deferred formatter error messages.
 local format_error_group =
   vim.api.nvim_create_augroup("vimrc.formatexpr", { clear = true })
 
+-- Displays a deferred formatter error message after the buffer write.
 local function on_buf_write_post()
   vim.api.nvim_clear_autocmds({ group = format_error_group })
   local msg = vim.b.formatexpr_message
@@ -83,6 +89,7 @@ local function on_buf_write_post()
   end
 end
 
+-- Runs an external formatter, deferring errors until after the write.
 function _G.format_expression(cmd)
   local tmp = vim.fn.tempname()
   vim.cmd("silent noautocmd write " .. vim.fn.fnameescape(tmp))
@@ -105,8 +112,10 @@ function _G.format_expression(cmd)
   return 0
 end
 
+-- Cache of resolved formatter paths, keyed by environment variable name.
 local g_formatters = {}
 
+-- Resolves a formatter and sets it as the buffer's formatprg.
 local function set_formatter(name, default)
   local formatter = g_formatters[name] or vim.env[name] or default
   if vim.fn.executable(formatter) == 1 then
@@ -151,7 +160,7 @@ vim.opt.statusline = table.concat({
 })
 
 --------------------------------------------------------------------------------
--- Leader and mappings
+-- Mappings
 
 vim.g.mapleader = ","
 vim.g.maplocalleader = ";"
