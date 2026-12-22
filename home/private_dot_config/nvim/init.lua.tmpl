@@ -348,7 +348,11 @@ end
 -- Buffer switcher
 
 vim.keymap.set("n", "<C-P>", function()
+  local current = vim.api.nvim_get_current_buf()
+  local alternate = vim.fn.bufnr("#")
+  local alternate_index = nil
   local buffers = {}
+  local other_index = nil
   for _, b in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_loaded(b) and vim.bo[b].buflisted then
       local name = vim.api.nvim_buf_get_name(b)
@@ -356,16 +360,26 @@ vim.keymap.set("n", "<C-P>", function()
         name = string.format("[Buffer #%d]", b)
       end
       table.insert(buffers, { bufnr = b, name = name })
+      if b == alternate then
+        alternate_index = #buffers
+      end
+      if b ~= current and other_index == nil then
+        other_index = #buffers
+      end
     end
   end
   if #buffers < 2 then
     return
   end
+
+  -- Start on the alternate buffer, or any other one, so that Enter switches.
+  local default_index = alternate_index or other_index
+
   vim.ui.select(buffers, {
-    prompt = "Switch buffer:",
+    prompt = "Buffers",
+    default_index = default_index,
     format_item = function(item)
-      local marker = item.bufnr == vim.api.nvim_get_current_buf() and "* "
-        or "  "
+      local marker = item.bufnr == current and "▶ " or "  "
       return marker .. item.name
     end,
   }, function(choice)
