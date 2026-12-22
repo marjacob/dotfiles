@@ -518,8 +518,10 @@ augroup vimrc.custom
         \ setlocal textwidth=0    |
         \ setlocal wrap
 
+  " The default scheme resets 'background', so dark must be set after it.
   autocmd VimEnter * nested
-        \ colorscheme koehler
+        \ colorscheme default |
+        \ set background=dark
 
   if exists(':Man') == 2
     autocmd FileType c,cpp,sh setlocal keywordprg=:Man
