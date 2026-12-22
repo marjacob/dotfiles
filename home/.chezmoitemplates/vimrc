@@ -177,12 +177,6 @@ function! s:SetFormatter(name, default) abort
   return 0
 endfunction
 
-function! StripTrailingEmptyLines() abort
-  let l:view = winsaveview()
-  keeppatterns v/\_s*\S/d
-  call winrestview(l:view)
-endfunction
-
 function! StripTrailingWhitespace() abort
   let l:view = winsaveview()
   keeppatterns %s/\s\+$//e
