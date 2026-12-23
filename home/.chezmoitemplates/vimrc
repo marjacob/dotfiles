@@ -14,7 +14,7 @@ set autoread                                               " reload on change
 set backspace=eol,indent,start                             " use backspace
 set belloff=all                                            " no bell
 set colorcolumn=+1                                         " highlight next
-set complete-=i                                            " faster completion
+set complete=.,w,b,u                                       " use buffer words
 set display+=lastline                                      " show partial line
 set display+=truncate                                      " mark truncation
 set fillchars+=vert:\ "                                    " no separators
@@ -55,6 +55,12 @@ set viminfo^=!                                             " use upper globals
 set virtualedit=block                                      " block mode
 set wildmenu                                               " use autocomplete
 set wildmode=list:longest,full                             " autocompletion
+
+" Vim 9.1.1590 added automatic completion.
+if exists('+autocomplete')
+  set autocomplete
+  set completeopt=menuone,noinsert,popup,fuzzy
+endif
 
 if has('unnamedplus')
   set clipboard^=unnamed,unnamedplus
@@ -276,6 +282,11 @@ inoremap <silent> <Leader>[ å
 inoremap <silent> <Leader>e é
 inoremap <silent> <Leader>{ Å
 inoremap jk <Esc>
+
+" Move through the completion menu with TAB and accept with ENTER.
+inoremap <expr> <CR>    pumvisible() ? "\<C-Y>" : "\<CR>"
+inoremap <expr> <S-Tab> pumvisible() ? "\<C-P>" : "\<S-Tab>"
+inoremap <expr> <Tab>   pumvisible() ? "\<C-N>" : "\<Tab>"
 
 " Use CTRL-L to clear the current highlight.
 nnoremap <silent> <C-L> :noh<C-R>=has('diff')?'<Bar>dif':''<CR><CR><C-L>
