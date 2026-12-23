@@ -49,24 +49,27 @@ fish_add_path -g "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/b
 fish_add_path -g "/opt/homebrew/opt/llvm/bin"
 {{- end }}
 fish_add_path -g "/opt/bin"
-
-{{  if not (lookPath "bat") }}
-{{-  $bat := lookPath "batcat" }}
-{{-  if not $bat }}
-{{-    $bat = "cat" }}
-{{-  end }}
-{{-  printf "alias bat=%q\n" $bat }}
+{{- $aliases := list }}
+{{- if not (lookPath "bat") }}
+{{-   $bat := lookPath "batcat" }}
+{{-   if not $bat }}
+{{-     $bat = "cat" }}
+{{-   end }}
+{{-   $aliases = append $aliases (printf "alias bat=%q" $bat) }}
 {{- end }}
-
 {{- $code := lookPath "code-oss" }}
 {{- if $code }}
-{{-   printf "alias code=%q\n" $code }}
+{{-   $aliases = append $aliases (printf "alias code=%q" $code) }}
 {{- end }}
-
-{{- $lsd  := lookPath "lsd" }}
+{{- $lsd := lookPath "lsd" }}
 {{- if $lsd }}
-{{-   printf "alias ls=%q\n" $lsd }}
-{{-   printf "alias tree=%q\n" (printf "%s --tree" $lsd) }}
+{{-   $aliases = append $aliases (printf "alias ls=%q" $lsd) }}
+{{-   $tree := printf "%s --tree" $lsd }}
+{{-   $aliases = append $aliases (printf "alias tree=%q" $tree) }}
+{{- end }}
+{{- if $aliases }}
+
+{{ join "\n" $aliases }}
 {{- end }}
 
 if test -r {$HOME}/.config.fish
