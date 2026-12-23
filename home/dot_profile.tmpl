@@ -93,7 +93,6 @@ sh_search "/opt/bin"
 {{ join "\n" $aliases }}
 {{- end }}
 
-sh_import "${HOME}/.cargo/env"
 sh_import "${HOME}/.profile.local"
 
 unset -f sh_import sh_search
