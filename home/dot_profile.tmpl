@@ -3,8 +3,10 @@
 # Read a file into this shell if it exists.
 # $1: Path to the file.
 sh_import() {
-  if [ -f "${1}" ]; then
-    . "${1}"
+  if [ -f "$1" ]; then
+    # The file to read is only known when the function runs.
+    # shellcheck disable=SC1090
+    . "$1"
   fi
 }
 
@@ -24,17 +26,17 @@ export BROWSER=firefox
 export CC=clang
 export CXX=clang++
 export EDITOR={{ includeTemplate "editor" . }}
-export GOPATH=${HOME}/.go
+export GOPATH="${HOME}/.go"
 export HOMEBREW_NO_ENV_HINTS=1
 export LESS=R
 export MANSECT=2:3:1:n:l:8:0:5:4:9:6:7
-export PREFIX=${HOME}/.local
+export PREFIX="${HOME}/.local"
 export PYTHONDONTWRITEBYTECODE=1
 export RUBYOPT="-E utf-8:utf-8"
 {{- if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "void") }}
-export SVDIR=${HOME}/.local/var/service
+export SVDIR="${HOME}/.local/var/service"
 {{- end }}
-export VISUAL=${EDITOR}
+export VISUAL="${EDITOR}"
 {{- if stat "/opt/winsdk" }}
 export WINSYSROOT=/opt/winsdk
 {{- end }}
