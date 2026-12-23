@@ -8,11 +8,15 @@ sh_import() {
   fi
 }
 
-# Put a folder first in PATH if it exists.
+# Put a folder first in PATH if it exists and isn't there yet.
 # $1: Path to the folder.
 sh_search() {
-  if [ -d "${1}" ]; then
-    export PATH=${1}:${PATH}
+  case ":${PATH}:" in
+    *":$1:"*) return ;;
+  esac
+
+  if [ -d "$1" ]; then
+    export PATH="$1:${PATH}"
   fi
 }
 
