@@ -1,7 +1,7 @@
 {{- /* vim: set ft=bash: */ -}}
 
 # Commands run over SSH need the environment too.
-if [ -f "${HOME}/.profile" ]; then
+if [[ -f "${HOME}/.profile" ]]; then
   source "${HOME}/.profile"
 fi
 
