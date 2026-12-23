@@ -1,12 +1,12 @@
 {{- /* vim: set ft=bash: */ -}}
 
-if [[ $- != *i* ]]; then
-  # Not running interactively.
-  return
-fi
-
+# Commands run over SSH need the environment too.
 if [ -f "${HOME}/.profile" ]; then
   source "${HOME}/.profile"
+fi
+
+if [[ $- != *i* ]]; then
+  return
 fi
 
 HISTCONTROL="erasedups:ignorespace"
