@@ -3,8 +3,10 @@
 --------------------------------------------------------------------------------
 -- Settings
 
+vim.opt.autocomplete = true
 vim.opt.clipboard = "unnamed,unnamedplus"
 vim.opt.colorcolumn = "+1"
+vim.opt.complete = ".,w,b,u,o"
 vim.opt.completeopt = "menuone,noinsert,popup,fuzzy"
 vim.opt.display:append("truncate")
 vim.opt.fillchars:append({ vert = " " })
@@ -661,6 +663,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
       })
     end
 
+    -- Only the server completes here because buffer words cause duplicates.
+    vim.bo[args.buf].complete = "o"
+
     -- Auto-trigger signature help on trigger characters (e.g. `(` and `,`).
     vim.api.nvim_create_autocmd("InsertCharPre", {
       buffer = args.buf,
@@ -676,25 +681,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
             vim.defer_fn(vim.lsp.buf.signature_help, 0)
             return
           end
-        end
-      end,
-    })
-
-    -- Auto-trigger completion when typing word characters.
-    vim.api.nvim_create_autocmd("InsertCharPre", {
-      buffer = args.buf,
-      callback = function()
-        if vim.fn.pumvisible() == 1 then
-          return
-        end
-        if vim.v.char:match("[%w_]") then
-          vim.schedule(function()
-            if vim.fn.pumvisible() == 0 and vim.fn.mode() == "i" then
-              local keys =
-                vim.api.nvim_replace_termcodes("<C-X><C-O>", true, true, true)
-              vim.api.nvim_feedkeys(keys, "n", false)
-            end
-          end)
         end
       end,
     })
