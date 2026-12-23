@@ -60,6 +60,15 @@ if [ ! -f "${hiew}" ]; then
   exit 1
 fi
 
+# Only a terminal gets the palette, and it gets its own back however Hiew ends.
+if [ -t 1 ]; then
+  vga_enable
+  trap vga_disable EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+fi
+
 # Rewrite UNIX paths as Windows paths so that Hiew can open them.
 for argument in "$@"; do
   shift
@@ -70,14 +79,5 @@ for argument in "$@"; do
 
   set -- "$@" "${argument}"
 done
-
-# Only a terminal gets the palette, and it gets its own back however Hiew ends.
-if [ -t 1 ]; then
-  vga_enable
-  trap vga_disable EXIT
-  trap 'exit 129' HUP
-  trap 'exit 130' INT
-  trap 'exit 143' TERM
-fi
 
 "${WINE}" "${hiew}" "$@"
