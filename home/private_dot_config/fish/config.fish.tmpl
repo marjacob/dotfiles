@@ -5,7 +5,7 @@ set -gx CC clang
 set -gx CXX clang++
 set -gx EDITOR {{ includeTemplate "editor" . }}
 set -gx GOPATH {$HOME}/.go
-set -gx HOMEBREW_NO_INSTALL_CLEANUP 0
+set -gx HOMEBREW_NO_ENV_HINTS 1
 set -gx LESS R
 set -gx MANSECT 2:3:1:n:l:8:0:5:4:9:6:7
 set -gx PREFIX {$HOME}/.local
