@@ -38,17 +38,17 @@ for package in {$HOME}/.opt/*
     end
 end
 
-fish_add_path {$GOPATH}/bin
-fish_add_path {$HOME}/.cargo/bin
-fish_add_path {$HOME}/.lmstudio/bin
-fish_add_path {$HOME}/.local/bin
-fish_add_path {$HOME}/.opencode/bin
+fish_add_path -g {$GOPATH}/bin
+fish_add_path -g {$HOME}/.cargo/bin
+fish_add_path -g {$HOME}/.lmstudio/bin
+fish_add_path -g {$HOME}/.local/bin
+fish_add_path -g {$HOME}/.opencode/bin
 {{- if eq .chezmoi.os "darwin" }}
-fish_add_path "/Applications/010 Editor.app/Contents/CmdLine"
-fish_add_path "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin"
-fish_add_path "/opt/homebrew/opt/llvm/bin"
+fish_add_path -g "/Applications/010 Editor.app/Contents/CmdLine"
+fish_add_path -g "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin"
+fish_add_path -g "/opt/homebrew/opt/llvm/bin"
 {{- end }}
-fish_add_path "/opt/bin"
+fish_add_path -g "/opt/bin"
 
 {{  if not (lookPath "bat") }}
 {{-  $bat := lookPath "batcat" }}
