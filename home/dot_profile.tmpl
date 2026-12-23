@@ -1,12 +1,16 @@
 {{- /* vim: set ft=sh: */ -}}
 
-import() {
+# Read a file into this shell if it exists.
+# $1: Path to the file.
+sh_import() {
   if [ -f "${1}" ]; then
     . "${1}"
   fi
 }
 
-search() {
+# Put a folder first in PATH if it exists.
+# $1: Path to the folder.
+sh_search() {
   if [ -d "${1}" ]; then
     export PATH=${1}:${PATH}
   fi
@@ -45,20 +49,20 @@ fi
 {{- end }}
 
 for package in "${HOME}/.opt"/*/; do
-  search "${package}bin"
+  sh_search "${package}bin"
 done
 
-search "${GOPATH}/bin"
-search "${HOME}/.cargo/bin"
-search "${HOME}/.lmstudio/bin"
-search "${HOME}/.local/bin"
-search "${HOME}/.opencode/bin"
+sh_search "${GOPATH}/bin"
+sh_search "${HOME}/.cargo/bin"
+sh_search "${HOME}/.lmstudio/bin"
+sh_search "${HOME}/.local/bin"
+sh_search "${HOME}/.opencode/bin"
 {{- if eq .chezmoi.os "darwin" }}
-search "/Applications/010 Editor.app/Contents/CmdLine"
-search "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin"
-search "/opt/homebrew/opt/llvm/bin"
+sh_search "/Applications/010 Editor.app/Contents/CmdLine"
+sh_search "/Applications/CrossOver.app/Contents/SharedSupport/CrossOver/bin"
+sh_search "/opt/homebrew/opt/llvm/bin"
 {{- end }}
-search "/opt/bin"
+sh_search "/opt/bin"
 
 {{  if not (lookPath "bat") }}
 {{-   $bat := lookPath "batcat" }}
@@ -79,5 +83,7 @@ search "/opt/bin"
 {{-   printf "alias tree=%q\n" (printf "%s --tree" $lsd) }}
 {{- end }}
 
-import "${HOME}/.cargo/env"
-import "${HOME}/.profile.local"
+sh_import "${HOME}/.cargo/env"
+sh_import "${HOME}/.profile.local"
+
+unset -f sh_import sh_search
