@@ -87,6 +87,8 @@ sh_search "/opt/bin"
 {{-   $tree := printf "%s --tree" $lsd }}
 {{-   $aliases = append $aliases (printf "alias ls=%q" $lsd) }}
 {{-   $aliases = append $aliases (printf "alias tree=%q" $tree) }}
+{{- else }}
+{{-   $aliases = append $aliases "alias ls=\"ls --color=auto\"" }}
 {{- end }}
 {{- if $aliases }}
 
