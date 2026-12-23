@@ -9,5 +9,5 @@ if [ -f "${HOME}/.profile" ]; then
   source "${HOME}/.profile"
 fi
 
-export HISTCONTROL="erasedups:ignorespace"
-export PS1="\u@\h \w \\$ \[$(tput sgr0)\]"
+HISTCONTROL="erasedups:ignorespace"
+PS1="\u@\h \w \\$ "
