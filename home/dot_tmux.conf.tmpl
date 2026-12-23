@@ -1,11 +1,13 @@
 {{- /* vim: set ft=tmux: */ -}}
 
-# Enable 24-bit color in tmux sessions.
-set-option -g  default-terminal   "tmux-256color"
-set-option -ga terminal-overrides ",xterm-256color:RGB"
+# Give programs a terminal type that knows tmux, italics included.
+set-option -g default-terminal "tmux-256color"
 
 # Pass modified keys such as Ctrl-I to programs that ask for them.
 set-option -g extended-keys on
 
 # Report focus changes so that editors reload files changed elsewhere.
 set-option -g focus-events on
+
+# Use 24-bit color in terminals that call themselves xterm-256color.
+set-option -as terminal-features ",xterm-256color:RGB"
