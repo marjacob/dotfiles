@@ -155,7 +155,7 @@ function! s:FormatExpression(command) abort
 endfunction
 
 function! GetEncoding() abort
-  return &fileencoding ? &fileencoding : &encoding
+  return empty(&fileencoding) ? &encoding : &fileencoding
 endfunction
 
 function! s:GetEnvironment(name, default) abort
