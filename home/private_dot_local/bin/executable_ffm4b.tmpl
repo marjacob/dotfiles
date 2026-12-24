@@ -168,7 +168,7 @@ for file in *.mp3; do
   if [ -e "${file}" ]; then
     printf '%s: Scanning %s' "${0##*/}" "${file}" >&2
 
-    # Track the loudest source bitrate so we don't encode below it.
+    # Track the highest source bitrate so we don't encode below it.
     rate="$(gauge "${file}")"
 
     if [ -n "${rate}" ] && [ "${rate}" -gt "${maxrate}" ]; then
