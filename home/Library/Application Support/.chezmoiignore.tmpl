@@ -1,4 +1,3 @@
-{{- /* Skip the settings unless Beyond Compare is installed. */ -}}
-{{- if not (stat "/Applications/Beyond Compare.app") }}
+{{- if not (includeTemplate "bcompare/bcomp" .) }}
 Beyond Compare 5/
 {{- end }}

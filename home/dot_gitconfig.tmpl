@@ -5,31 +5,7 @@
 	name = {{ .git.user }}
 [core]
 	editor = {{ includeTemplate "editor" . }}
-{{- $bc := lookPath "bcomp" -}}
-{{- if not $bc -}}
-{{-   if eq .chezmoi.os "darwin" -}}
-{{-     $bcomp := "/Applications/Beyond Compare.app/Contents/MacOS/bcomp" -}}
-{{-     if stat $bcomp -}}
-{{-       $bc = $bcomp -}}
-{{-     end -}}
-{{-   else if eq .chezmoi.os "linux" -}}
-{{-     $bc = lookPath "bcompare" -}}
-{{-   else if eq .chezmoi.os "windows" -}}
-{{-     $programFiles32 := env "ProgramFiles(x86)" -}}
-{{-     $programFiles64 := env "ProgramFiles" -}}
-{{-     $candidates := list -}}
-{{-     range $base := list $programFiles64 $programFiles32 -}}
-{{-       if $base -}}
-{{-         range glob (printf "%s/Beyond Compare */BComp.exe" $base) -}}
-{{-           $candidates = append $candidates . -}}
-{{-         end -}}
-{{-       end -}}
-{{-     end -}}
-{{-     if $candidates -}}
-{{-       $bc = $candidates | sortAlpha | reverse | first -}}
-{{-     end -}}
-{{-   end -}}
-{{- end }}
+{{- $bc := includeTemplate "bcompare/bcomp" . }}
 [init]
 	defaultBranch = master
 [fetch]
