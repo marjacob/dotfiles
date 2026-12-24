@@ -32,8 +32,8 @@ EOF
 dryrun=0
 edit=0
 
-for arg in "$@"; do
-  case "${arg}" in
+for argument in "$@"; do
+  case "${argument}" in
     -e | --edit) edit=1 ;;
     -h | --help)
       usage
@@ -41,7 +41,7 @@ for arg in "$@"; do
       ;;
     -n | --dry-run) dryrun=1 ;;
     *)
-      printf '%s: Unknown option %s\n' "${0##*/}" "${arg}" >&2
+      printf '%s: Unknown option %s\n' "${0##*/}" "${argument}" >&2
       exit 2
       ;;
   esac
@@ -281,8 +281,8 @@ if [ "${dryrun}" -eq 1 ]; then
   cat -- "${metadata}"
   printf '\nCommand:\n%s' "$(quote "${FFMPEG}")"
 
-  for arg in "$@"; do
-    printf ' %s' "$(quote "${arg}")"
+  for argument in "$@"; do
+    printf ' %s' "$(quote "${argument}")"
   done
 
   printf '\n'
