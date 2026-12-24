@@ -1,15 +1,12 @@
 {{- /* vim: set ft=conf: */ -}}
 
 {{- $home := .chezmoi.homeDir -}}
-{{- $chezmoi := printf "%s/.local/share/chezmoi/home" $home -}}
 {{- $trash := printf "%s/.local/share/Trash/files" $home -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $trash = printf "%s/.Trash" $home -}}
 {{- end -}}
 
-{{- if stat $chezmoi }}
-ENTRY "Chezmoi"            URL "{{ $chezmoi }}"
-{{- end }}
+ENTRY "Chezmoi"            URL "{{ .chezmoi.sourceDir }}"
 ENTRY "Desktop"            URL "{{ $home }}/Desktop"
 ENTRY "Downloads"          URL "{{ $home }}/Downloads"
 ENTRY "Home"               URL "{{ $home }}"
