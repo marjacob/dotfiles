@@ -187,10 +187,6 @@ vim.opt.statusline = table.concat({
 vim.g.mapleader = ","
 vim.g.maplocalleader = ";"
 
-if jit.os == "Linux" then
-  vim.keymap.set("c", "w!!", "w !sudo tee > /dev/null %", { silent = false })
-end
-
 vim.keymap.set("i", '<Leader>"', "Æ", { silent = true })
 vim.keymap.set("i", "<Leader>'", "æ", { silent = true })
 vim.keymap.set("i", "<Leader>:", "Ø", { silent = true })
