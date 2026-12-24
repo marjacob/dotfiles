@@ -484,7 +484,7 @@ function! ShellFormat()
         \ '-bn',
         \ '-ci',
         \ '-i=' .. &tabstop,
-        \ '-ln=' .. get(l:dialect, b:current_syntax, 'auto'),
+        \ '-ln=' .. get(l:dialect, get(b:, 'current_syntax', ''), 'auto'),
         \ '-s',
         \ '-sr',
         \ ]
