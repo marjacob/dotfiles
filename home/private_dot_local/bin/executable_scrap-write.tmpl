@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Copy standard input to the clipboard.
+
+set -o errexit
+set -o nounset
+{{- if eq .chezmoi.os "darwin" }}
+
+exec pbcopy
+{{- else }}
+
+if [ -n "${WAYLAND_DISPLAY-}" ]; then
+  exec wl-copy
+fi
+
+exec xclip -selection clipboard -in
+{{- end }}
