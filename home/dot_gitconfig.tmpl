@@ -5,7 +5,6 @@
 	name = {{ .git.user }}
 [core]
 	editor = {{ includeTemplate "editor" . }}
-{{- $bc := includeTemplate "bcompare/bcomp" . }}
 [init]
 	defaultBranch = master
 [fetch]
@@ -17,16 +16,16 @@
 	autostash = true
 [merge]
 	conflictStyle = zdiff3
-{{- if $bc }}
+{{- with includeTemplate "bcompare/bcomp" . }}
 	tool = bc
 [mergetool "bc"]
-	path = {{ $bc | quote }}
+	path = {{ . | quote }}
 	keepBackup = false
 	trustExitCode = true
 [diff]
 	tool = bc
 [difftool "bc"]
-	path = {{ $bc | quote }}
+	path = {{ . | quote }}
 	trustExitCode = true
 {{- end }}
 [push]
