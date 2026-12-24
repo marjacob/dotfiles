@@ -30,17 +30,14 @@
 {{-     end -}}
 {{-   end -}}
 {{- end  }}
-{{  if $bc -}}
-[diff]
-	tool = bc
-[difftool "bc"]
-	path = {{ $bc | quote }}
-	trustExitCode = true
-{{  end -}}
 [init]
 	defaultBranch = master
 [fetch]
 	prune = true
+[pull]
+	rebase = true
+[rebase]
+	autostash = true
 {{  if $bc -}}
 [merge]
 	tool = bc
@@ -48,17 +45,16 @@
 	path = {{ $bc | quote }}
 	keepBackup = false
 	trustExitCode = true
+[diff]
+	tool = bc
+[difftool "bc"]
+	path = {{ $bc | quote }}
+	trustExitCode = true
 {{  end -}}
-[pull]
-	rebase = true
 [push]
 	useForceIfIncludes = true
-[rebase]
-	autostash = true
 [submodule]
 	recurse = true
-[format]
-	pretty = oneline
 {{  if lookPath "git-lfs" -}}
 [filter "lfs"]
 	clean = git-lfs clean -- %f
@@ -66,6 +62,8 @@
 	smudge = git-lfs smudge -- %f
 	required = true
 {{  end -}}
+[format]
+	pretty = oneline
 [alias]
 	recommit = commit --amend --no-edit
 	repush = push --force-with-lease
