@@ -59,11 +59,13 @@
 	recurse = true
 [format]
 	pretty = oneline
+{{  if lookPath "git-lfs" -}}
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	process = git-lfs filter-process
 	smudge = git-lfs smudge -- %f
 	required = true
+{{  end -}}
 [alias]
 	recommit = commit --amend --no-edit
 	repush = push --force-with-lease
