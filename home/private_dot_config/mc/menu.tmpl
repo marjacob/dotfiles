@@ -2,22 +2,7 @@
 
 {{- $trash := includeTemplate "mc/trash" . -}}
 
-{{- $clip  := true      -}}
-{{- $copy  := "pbcopy"  -}}
-{{- $paste := "pbpaste" -}}
-
-{{- if eq .chezmoi.os "linux" -}}
-{{-   $session := env "XDG_SESSION_TYPE" -}}
-{{-   if eq $session "wayland" -}}
-{{-     $copy  = "wl-copy"  -}}
-{{-     $paste = "wl-paste" -}}
-{{-   else if eq $session "x11" -}}
-{{-     $copy  = "xclip -selection clipboard -in"  -}}
-{{-     $paste = "xclip -selection clipboard -out" -}}
-{{-   else -}}
-{{-     $clip = false -}}
-{{-   end -}}
-{{- end }}
+{{- $clip := or (lookPath "pbcopy") (lookPath "wl-copy") (lookPath "xclip") -}}
 
 # F2 user menu.
 
@@ -25,20 +10,20 @@
 
 + t r & ! t t
 c       Copy full path to clipboard
-        printf '%%s' %d/%f | {{ $copy }}
+        printf '%%s' %d/%f | scrap-write
 
 + t t
 C       Copy tagged file paths to clipboard
         for i in %t ; do
             printf '%%s\n' %d/"$i"
-        done | {{ $copy }}
+        done | scrap-write
 {{- end }}
 
 + t r & ! t t
 h       Hash file (SHA-256{{ if $clip }}, copy{{ end }})
 {{- if $clip }}
-        sha256sum %f | {{ $copy }}
-        %view{ascii} {{ $paste }}
+        sha256sum %f | scrap-write
+        %view{ascii} scrap-read
 {{- else }}
         %view{ascii} sha256sum %f
 {{- end }}
@@ -46,8 +31,8 @@ h       Hash file (SHA-256{{ if $clip }}, copy{{ end }})
 + t t
 H       Hash tagged files (SHA-256{{ if $clip }}, copy{{ end }})
 {{- if $clip }}
-        sha256sum %t | {{ $copy }}
-        %view{ascii} {{ $paste }}
+        sha256sum %t | scrap-write
+        %view{ascii} scrap-read
 {{- else }}
         %view{ascii} sha256sum %t
 {{- end }}
@@ -91,7 +76,7 @@ y       Copy file contents to clipboard
             printf 'Too large to copy (over 10 MiB).\n' | %view{ascii} cat
             exit 1
         fi
-        {{ $copy }} < %f
+        scrap-write < %f
 
 + t t
 Y       Concatenate tagged file contents to clipboard
@@ -103,7 +88,7 @@ Y       Concatenate tagged file contents to clipboard
             printf 'Files too large to copy (over 10 MiB).\n' | %view{ascii} cat
             exit 1
         fi
-        cat %t | {{ $copy }}
+        cat %t | scrap-write
 {{- end }}
 
 + t r & ! t t
