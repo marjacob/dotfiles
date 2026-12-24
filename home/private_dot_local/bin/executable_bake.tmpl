@@ -19,8 +19,9 @@ git_version() {
     2> /dev/null
 }
 
-if [ "$("${GIT}" rev-parse --is-inside-work-tree)" != "true" ]; then
-  exit
+if ! git_worktree="$("${GIT}" rev-parse --show-toplevel 2> /dev/null)"; then
+  printf '%s: Not inside a Git work tree\n' "${0##*/}" >&2
+  exit 1
 fi
 
 if ! git_branch="$("${GIT}" symbolic-ref --short HEAD 2> /dev/null)"; then
@@ -39,14 +40,10 @@ if ! git_version="$(git_version)"; then
   git_version="00000000"
 fi
 
-if ! git_worktree="$("${GIT}" rev-parse --show-toplevel)"; then
-  exit
-fi
-
 if preamble="$("${MKTEMP}")"; then
   trap 'rm -f -- "${preamble}"' EXIT
 else
-  exit
+  exit 1
 fi
 
 cat << EOF > "${preamble}"
