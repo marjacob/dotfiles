@@ -25,12 +25,12 @@
 
 + t r & ! t t
 c       Copy full path to clipboard
-        printf '%%s' "%d/%f" | {{ $copy }}
+        printf '%%s' %d/%f | {{ $copy }}
 
 + t t
 C       Copy tagged file paths to clipboard
         for i in %t ; do
-            printf '%%s\n' "%d/$i"
+            printf '%%s\n' %d/"$i"
         done | {{ $copy }}
 {{- end }}
 
@@ -54,7 +54,7 @@ H       Hash tagged files (SHA-256{{ if $clip }}, copy{{ end }})
 
 + t r & ! t t
 b       Base64 encode the selected file
-        base64 < %f > "%f.b64"
+        base64 < %f > %f.b64
 
 + t t
 B       Base64 encode tagged files
