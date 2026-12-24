@@ -98,17 +98,39 @@ function! s:OnBufWritePost() abort
     endif
 endfunction
 
+" Runs a command like Neovim's vim.system(), keeping stdout and stderr apart.
+function! s:System(command, input) abort
+  const l:command = join(map(copy(a:command), 'shellescape(v:val)'))
+  const l:errors = tempname()
+  const l:shellredir = &shellredir
+  let &shellredir = '>%s'
+
+  try
+    let l:stdout = system(l:command .. ' 2>' .. shellescape(l:errors), a:input)
+    let l:code = v:shell_error
+  finally
+    let &shellredir = l:shellredir
+  endtry
+
+  let l:stderr = filereadable(l:errors) ? join(readfile(l:errors), "\n") : ''
+  call delete(l:errors)
+
+  return #{code: l:code, stderr: l:stderr, stdout: l:stdout}
+endfunction
+
 function! s:FormatExpression(command) abort
-  const l:tempfile = tempname()
-  silent execute 'noautocmd write ' .. l:tempfile
+  " Formatters need the whole file, so Vim wraps anything less itself.
+  if v:lnum != 1 || v:count != line('$')
+    return 1
+  endif
 
-  " Assuming that the last argument is the file to be formatted.
-  const l:error = system(join(a:command + [l:tempfile], ' '))
+  " The buffer goes through stdin, so the text stays if the formatter fails.
+  const l:result = s:System(a:command, getline(1, '$'))
 
-  if v:shell_error
+  if l:result.code
     " Record the error so that OnBufWritePost can display it.
     let b:formatexpr_message =
-          \ a:command[0] .. ' (' .. v:shell_error .. '): ' .. l:error
+          \ a:command[0] .. ' (' .. l:result.code .. '): ' .. l:result.stderr
 
     " The error message must be displayed after the file is written.
     augroup vimrc.custom.formatexpr
@@ -116,11 +138,19 @@ function! s:FormatExpression(command) abort
       autocmd BufWritePost <buffer> call s:OnBufWritePost()
     augroup end
   else
-    1,$delete_
-    silent execute '1read ' .. l:tempfile
-    0delete_
+    let l:lines = split(l:result.stdout, "\n", 1)
+
+    if l:lines[-1] ==# ''
+      call remove(l:lines, -1)
+    endif
+
+    call setline(1, l:lines)
+
+    if line('$') > len(l:lines)
+      call deletebufline('%', len(l:lines) + 1, '$')
+    endif
   endif
-  call delete(l:tempfile)
+
   return 0
 endfunction
 
@@ -428,12 +458,16 @@ function! FormatBuffer()
   call winrestview(l:view)
 endfunction
 
+function! CFormat()
+  return s:FormatExpression([&formatprg, '--assume-filename=' .. expand('%:p')])
+endfunction
+
 function! GoFormat()
-  return s:FormatExpression([&formatprg, '-s', '-w'])
+  return s:FormatExpression([&formatprg, '-s'])
 endfunction
 
 function! PythonFormat()
-  return s:FormatExpression([&formatprg, '-l', &textwidth, '-q'])
+  return s:FormatExpression([&formatprg, '-l', &textwidth, '-q', '-'])
 endfunction
 
 function! ShellFormat()
@@ -453,7 +487,6 @@ function! ShellFormat()
         \ '-ln=' .. get(l:dialect, b:current_syntax, 'auto'),
         \ '-s',
         \ '-sr',
-        \ '-w',
         \ ]
 
   return s:FormatExpression(l:command)
@@ -496,6 +529,7 @@ augroup vimrc.custom
         \ syntax keyword Keyword countof offsetof |
         \ if executable('clang-format')           |
         \   setlocal formatprg=clang-format       |
+        \   setlocal formatexpr=CFormat()         |
         \ endif
 
   autocmd FileType bash,html,json,sh,swayconfig,vim,xml,yaml
