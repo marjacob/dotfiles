@@ -37,9 +37,11 @@
 [pull]
 	rebase = true
 [rebase]
+	autoSquash = true
 	autostash = true
-{{- if $bc }}
 [merge]
+	conflictStyle = zdiff3
+{{- if $bc }}
 	tool = bc
 [mergetool "bc"]
 	path = {{ $bc | quote }}
@@ -52,6 +54,7 @@
 	trustExitCode = true
 {{- end }}
 [push]
+	autoSetupRemote = true
 	useForceIfIncludes = true
 [submodule]
 	recurse = true
