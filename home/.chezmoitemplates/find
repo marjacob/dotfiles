@@ -1,0 +1,10 @@
+{{- /* The newest match in the first folder that has one, or nothing. */ -}}
+{{- $found := "" -}}
+{{- range $folder := .folders -}}
+{{-   if not $found -}}
+{{-     with glob (joinPath $folder $.pattern) -}}
+{{-       $found = . | sortAlpha | reverse | first | osClean -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $found -}}

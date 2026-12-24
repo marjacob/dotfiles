@@ -1,0 +1,17 @@
+{{- /* Folders where programs install themselves, as JSON. */ -}}
+{{- $folders := list -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $folders = list
+        (joinPath .chezmoi.homeDir "Applications")
+        "/Applications" -}}
+{{- else if eq .chezmoi.os "windows" -}}
+{{-   with env "LocalAppData" -}}
+{{-     $folders = append $folders (joinPath . "Programs") -}}
+{{-   end -}}
+{{-   range $name := list "ProgramFiles" "ProgramFiles(x86)" "LocalAppData" -}}
+{{-     with env $name -}}
+{{-       $folders = append $folders . -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+{{- $folders | toJson -}}
