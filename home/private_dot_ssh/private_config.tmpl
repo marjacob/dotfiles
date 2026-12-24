@@ -8,9 +8,7 @@ Host *
 	ControlPath ~/.ssh/share/%C
 	ControlPersist 15m
 {{- end }}
-	ForwardX11 no
 	IdentitiesOnly yes
-	Port 22
 	ServerAliveCountMax 10
 	ServerAliveInterval 60
 	VisualHostKey yes
