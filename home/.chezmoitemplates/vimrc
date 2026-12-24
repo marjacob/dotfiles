@@ -198,9 +198,9 @@ function! s:SetFormatter(name, default) abort
     let g:formatters = {}
   endif
 
-  let l:formatter = get(g:formatters, a:name)
+  let l:formatter = get(g:formatters, a:name, '')
 
-  if l:formatter == 0
+  if empty(l:formatter)
     let l:formatter = s:GetEnvironment(a:name, a:default)
   endif
 
