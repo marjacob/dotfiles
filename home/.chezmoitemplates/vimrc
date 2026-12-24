@@ -428,7 +428,7 @@ function! s:switch_source_header()
     let l:name = l:basename .. '.' .. l:candidate
     let l:path = l:directory .. l:name
     if filereadable(l:path)
-      execute ':edit ' .. l:path
+      execute ':edit ' .. fnameescape(l:path)
       break
     endif
   endfor
