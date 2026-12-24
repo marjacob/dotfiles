@@ -93,6 +93,11 @@ end
 
 -- Formats the buffer through stdin, keeping the text if the formatter fails.
 function _G.format_expression(cmd)
+  -- Formatters need the whole file, so Neovim wraps anything less itself.
+  if vim.v.lnum ~= 1 or vim.v.count ~= vim.api.nvim_buf_line_count(0) then
+    return 1
+  end
+
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
   local input = table.concat(lines, "\n") .. "\n"
   local command = vim.tbl_map(tostring, cmd)
