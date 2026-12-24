@@ -638,6 +638,8 @@ vim.api.nvim_create_autocmd("VimEnter", {
 -- LSP (native)
 
 local lsp = vim.api.nvim_create_augroup("vimrc.lsp", { clear = true })
+local lsp_signature =
+  vim.api.nvim_create_augroup("vimrc.lsp.signature", { clear = true })
 
 vim.api.nvim_create_autocmd("LspAttach", {
   group = lsp,
@@ -674,8 +676,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- Only the server completes here because buffer words cause duplicates.
     vim.bo[args.buf].complete = "o"
 
+    -- Every client that attaches runs this, so replace the earlier trigger.
+    vim.api.nvim_clear_autocmds({ group = lsp_signature, buffer = args.buf })
+
     -- Auto-trigger signature help on trigger characters (e.g. `(` and `,`).
     vim.api.nvim_create_autocmd("InsertCharPre", {
+      group = lsp_signature,
       buffer = args.buf,
       callback = function()
         for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
