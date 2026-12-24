@@ -1,0 +1,14 @@
+{{- /* Aliases that both sh and fish understand, as JSON. */ -}}
+{{- $aliases := list -}}
+{{- if not (lookPath "bat") -}}
+{{-   $bat := lookPath "batcat" | default "cat" -}}
+{{-   $aliases = append $aliases (printf "alias bat=%q" $bat) -}}
+{{- end -}}
+{{- with lookPath "code-oss" -}}
+{{-   $aliases = append $aliases (printf "alias code=%q" .) -}}
+{{- end -}}
+{{- with lookPath "lsd" -}}
+{{-   $aliases = append $aliases (printf "alias ls=%q" .) -}}
+{{-   $aliases = append $aliases (printf "alias tree=%q" (cat . "--tree")) -}}
+{{- end -}}
+{{- $aliases | toJson -}}
