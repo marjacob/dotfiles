@@ -84,18 +84,18 @@ endif
 " Internal helper functions.
 
 function! s:OnBufWritePost() abort
-    augroup vimrc.custom.formatexpr
-      autocmd!
-    augroup end
+  augroup vimrc.custom.formatexpr
+    autocmd!
+  augroup end
 
-    const l:message = get(b:, 'formatexpr_message', '')
+  const l:message = get(b:, 'formatexpr_message', '')
 
-    if empty(l:message) == 0
-      unlet b:formatexpr_message
-      echohl ErrorMsg
-      echomsg l:message
-      echohl None
-    endif
+  if empty(l:message) == 0
+    unlet b:formatexpr_message
+    echohl ErrorMsg
+    echomsg l:message
+    echohl None
+  endif
 endfunction
 
 " Runs a command like Neovim's vim.system(), keeping stdout and stderr apart.
