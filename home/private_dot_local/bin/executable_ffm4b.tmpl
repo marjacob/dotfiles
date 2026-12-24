@@ -52,9 +52,9 @@ readonly FFMPEG="${FFMPEG:-ffmpeg}"
 readonly FFPROBE="${FFPROBE:-ffprobe}"
 readonly book="${PWD##*/}"
 readonly output="${OUTPUT:-${book}.m4b}"
-readonly tmp="${TMPDIR:-/tmp}"
+readonly temporary="${TMPDIR:-/tmp}"
 
-if work="$(mktemp -d "${tmp%/}/m4b.XXXXXX")"; then
+if work="$(mktemp -d "${temporary%/}/m4b.XXXXXX")"; then
   trap 'rm -rf -- "${work}"' EXIT
 else
   exit 1
