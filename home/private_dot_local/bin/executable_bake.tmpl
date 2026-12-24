@@ -4,9 +4,19 @@ set -o errexit
 set -o nounset
 
 readonly GIT="${GIT:-${GIT_EXECUTABLE:-${GIT_BINARY:-git}}}"
-readonly MAKE="${MAKE:-make}"
 readonly MKTEMP="${MKTEMP:-mktemp}"
 readonly XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
+
+# Prefer gmake because macOS ships a GNU Make too old for --eval.
+if [ -z "${MAKE:-}" ]; then
+  for MAKE in gmake make; do
+    if command -v "${MAKE}" > /dev/null 2>&1; then
+      break
+    fi
+  done
+fi
+
+readonly MAKE
 
 git_version() {
   "${GIT}" describe \
