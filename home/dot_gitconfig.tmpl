@@ -1,4 +1,4 @@
-{{/* vim: set ft=gitconfig: */ -}}
+{{- /* vim: set ft=gitconfig: */ -}}
 
 [user]
 	email = {{ .git.mail }}
@@ -29,7 +29,7 @@
 {{-       $bc = $candidates | sortAlpha | reverse | first -}}
 {{-     end -}}
 {{-   end -}}
-{{- end  }}
+{{- end }}
 [init]
 	defaultBranch = master
 [fetch]
@@ -38,7 +38,7 @@
 	rebase = true
 [rebase]
 	autostash = true
-{{  if $bc -}}
+{{- if $bc }}
 [merge]
 	tool = bc
 [mergetool "bc"]
@@ -50,18 +50,18 @@
 [difftool "bc"]
 	path = {{ $bc | quote }}
 	trustExitCode = true
-{{  end -}}
+{{- end }}
 [push]
 	useForceIfIncludes = true
 [submodule]
 	recurse = true
-{{  if lookPath "git-lfs" -}}
+{{- if lookPath "git-lfs" }}
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	process = git-lfs filter-process
 	smudge = git-lfs smudge -- %f
 	required = true
-{{  end -}}
+{{- end }}
 [format]
 	pretty = oneline
 [alias]
