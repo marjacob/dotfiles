@@ -7,8 +7,12 @@
 {{- end -}}
 
 ENTRY "Chezmoi"            URL "{{ .chezmoi.sourceDir }}"
+{{- if stat (printf "%s/Desktop" $home) }}
 ENTRY "Desktop"            URL "{{ $home }}/Desktop"
+{{- end }}
+{{- if stat (printf "%s/Downloads" $home) }}
 ENTRY "Downloads"          URL "{{ $home }}/Downloads"
+{{- end }}
 ENTRY "Home"               URL "{{ $home }}"
 ENTRY "Midnight Commander" URL "{{ $home }}/.config/mc"
 {{- if stat (printf "%s/src" $home) }}
