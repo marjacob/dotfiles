@@ -5,7 +5,7 @@ Include config.d/*.conf
 Host *
 {{- if ne .chezmoi.os "windows" }}
 	ControlMaster auto
-	ControlPath ~/.ssh/share/%r@%h:%p
+	ControlPath ~/.ssh/share/%C
 	ControlPersist 15m
 {{- end }}
 	ForwardX11 no
