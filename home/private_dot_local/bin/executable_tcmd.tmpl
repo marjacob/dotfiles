@@ -15,7 +15,7 @@ windows_path() {
   WINEDEBUG=-all "${WINE}" winepath.exe --windows -- "$1"
 }
 
-config="$(windows_path "${HOME}/.config/totalcmd/wincmd.ini")"
+configuration="$(windows_path "${HOME}/.config/totalcmd/wincmd.ini")"
 
 # Convert arguments naming existing files and pass the rest through.
 for arg in "$@"; do
@@ -32,7 +32,7 @@ for exe in TOTALCMD64.EXE TOTALCMD.EXE; do
   path="${WINEPREFIX}/drive_c/Program Files/totalcmd/${exe}"
 
   if [ -f "${path}" ]; then
-    exec "${WINE}" "${path}" /i="${config}" "$@"
+    exec "${WINE}" "${path}" /i="${configuration}" "$@"
   fi
 done
 
