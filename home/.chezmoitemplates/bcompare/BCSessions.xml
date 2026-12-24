@@ -5,6 +5,7 @@
 		<Items>
 			<TDirCompareSession>
 				<Rules>
+					<FollowSymLinks Value="True"/>
 					<UseContentComparison Value="True"/>
 				</Rules>
 			</TDirCompareSession>
