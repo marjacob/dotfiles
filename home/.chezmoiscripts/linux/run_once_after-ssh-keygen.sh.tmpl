@@ -1,5 +1,14 @@
 #!/bin/sh
 
-yes n | ssh-keygen -N "" -f ~/.ssh/id_ed25519 -q -t ed25519 > /dev/null || true
+# Give a new machine its own SSH key, and leave an existing key alone.
 
-# vim: ft=sh:
+set -o errexit
+set -o nounset
+
+readonly key="${HOME}/.ssh/id_ed25519"
+
+if [ -e "${key}" ]; then
+  exit 0
+fi
+
+exec ssh-keygen -q -t ed25519 -f "${key}" -N ""
