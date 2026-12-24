@@ -248,8 +248,8 @@ if has('gui_running')
     endif
   endif
 else
-  " Support true color in terminals other than xterm (e.g. tmux).
-  if &term ==# "screen-256color"
+  " Vim used to leave the true color codes empty for screen and tmux terminals.
+  if &term =~# '^\(screen\|tmux\)' && empty(&t_8f)
     let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
     let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
   endif
