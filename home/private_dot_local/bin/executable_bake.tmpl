@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Run make at the top of the Git work tree, with Git details and helpers set.
+
 set -o errexit
 set -o nounset
 
@@ -18,6 +20,7 @@ fi
 
 readonly MAKE
 
+# Print the version that Git describes from the nearest tag, or a short hash.
 git_version() {
   "${GIT}" describe \
     --abbrev=8 \
