@@ -118,6 +118,22 @@ function _G.format_expression(cmd)
   return 0
 end
 
+-- Formats a shell script in the dialect that its syntax script recognised.
+function _G.format_shell()
+  local dialects = { bash = "bash", posix = "posix", sh = "posix" }
+  local dialect = dialects[vim.b.current_syntax] or "auto"
+
+  return _G.format_expression({
+    vim.bo.formatprg,
+    "-bn",
+    "-ci",
+    "-i=" .. vim.bo.tabstop,
+    "-ln=" .. dialect,
+    "-s",
+    "-sr",
+  })
+end
+
 -- Cache of resolved formatter paths, keyed by environment variable name.
 local g_formatters = {}
 
@@ -547,11 +563,7 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     vim.bo.keywordprg = ":Man"
     if set_formatter("SHFMT", "shfmt") then
-      vim.bo.formatexpr = "v:lua.format_expression(["
-        .. "&formatprg, '-bn', '-ci',"
-        .. "'-i=' .. &tabstop,"
-        .. "'-ln=' .. get({'bash':'bash','ksh':'auto','posix':'posix','sh':'posix'}, get(b:, 'current_syntax', ''), 'auto'),"
-        .. "'-s', '-sr'])"
+      vim.bo.formatexpr = "v:lua.format_shell()"
     end
   end,
 })
