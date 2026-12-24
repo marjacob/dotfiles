@@ -88,7 +88,7 @@ P       Play all of these files in mpv
 + t r & ! t t
 y       Copy file contents to clipboard
         if [ $(wc -c < %f) -gt 10485760 ]; then
-            echo "File larger than 10 MiB; aborting." | %view{ascii} cat
+            printf 'Too large to copy (over 10 MiB).\n' | %view{ascii} cat
             exit 1
         fi
         {{ $copy }} < %f
@@ -100,7 +100,7 @@ Y       Concatenate tagged file contents to clipboard
             TOTAL=$((TOTAL + $(wc -c < "$i")))
         done
         if [ "${TOTAL}" -gt 10485760 ]; then
-            echo "Tagged files total >10 MiB; aborting." | %view{ascii} cat
+            printf 'Files too large to copy (over 10 MiB).\n' | %view{ascii} cat
             exit 1
         fi
         cat %t | {{ $copy }}
