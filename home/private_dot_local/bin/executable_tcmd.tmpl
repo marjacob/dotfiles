@@ -12,20 +12,20 @@ export WINEPREFIX={{ joinPath .chezmoi.homeDir .totalcmd.wine.prefix | quote }}
 # Get the Windows path of a file, e.g. on C: inside the prefix, else on Z:.
 # $1: Path to file.
 windows_path() {
-  WINEDEBUG=-all "${WINE}" winepath.exe --windows -- "$1"
+  WINEDEBUG=-all "${WINE}" winepath --windows -- "$1"
 }
 
 configuration="$(windows_path "${HOME}/.config/totalcmd/wincmd.ini")"
 
 # Convert arguments naming existing files and pass the rest through.
-for arg in "$@"; do
+for argument in "$@"; do
   shift
 
-  if [ -e "${arg}" ]; then
-    arg="$(windows_path "${arg}")"
+  if [ -e "${argument}" ]; then
+    argument="$(windows_path "${argument}")"
   fi
 
-  set -- "$@" "${arg}"
+  set -- "$@" "${argument}"
 done
 
 for exe in TOTALCMD64.EXE TOTALCMD.EXE; do
