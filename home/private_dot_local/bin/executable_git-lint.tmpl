@@ -117,8 +117,8 @@ syntax match gitlintSubject "^.*$" contained contains=gitlintSubjectOver
 syntax match gitlintSubjectOver "\%>50v.\+" contained
 syntax match gitlintBodyOver "\%>72v.\+"
 
-" The only cross-line dependency is header -> subject, so a tiny sync window
-" is enough; fromstart would be correct too but crawls on long histories.
+" Only a header affects the line after it, so a short sync window is enough,
+" because fromstart would also be correct but crawls on long histories.
 syntax sync minlines=10
 
 highlight default link gitlintHeader Comment
