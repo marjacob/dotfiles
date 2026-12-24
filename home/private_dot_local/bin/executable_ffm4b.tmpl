@@ -63,6 +63,14 @@ fi
 readonly list="${work}/concat.txt"
 readonly metadata="${work}/metadata.txt"
 
+# Get a duration formatted as HH:MM:SS.
+# $1: Duration in milliseconds.
+clock() {
+  seconds=$(($1 / 1000))
+  printf '%02d:%02d:%02d' \
+    $((seconds / 3600)) $((seconds % 3600 / 60)) $((seconds % 60))
+}
+
 # Get a string with ffmetadata reserved characters escaped.
 # $1: String to escape.
 escape() {
@@ -110,14 +118,6 @@ quote() {
       ;;
     *) printf '%s' "$1" ;;
   esac
-}
-
-# Get a duration formatted as HH:MM:SS.
-# $1: Duration in milliseconds.
-clock() {
-  seconds=$(($1 / 1000))
-  printf '%02d:%02d:%02d' \
-    $((seconds / 3600)) $((seconds % 3600 / 60)) $((seconds % 60))
 }
 
 # Embed a cover if one is sitting in the directory.
