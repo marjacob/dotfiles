@@ -1,27 +1,18 @@
 {{- /* The path to Beyond Compare's bcomp, or nothing. */ -}}
 {{- $bcomp := lookPath "bcomp" -}}
 {{- if not $bcomp -}}
+{{-   $pattern := "" -}}
 {{-   if eq .chezmoi.os "darwin" -}}
-{{-     $app := "/Applications/Beyond Compare.app/Contents/MacOS/bcomp" -}}
-{{-     if stat $app -}}
-{{-       $bcomp = $app -}}
-{{-     end -}}
+{{-     $pattern = "Beyond Compare.app/Contents/MacOS/bcomp" -}}
 {{-   else if eq .chezmoi.os "linux" -}}
 {{-     $bcomp = lookPath "bcompare" -}}
 {{-   else if eq .chezmoi.os "windows" -}}
-{{-     $programFiles32 := env "ProgramFiles(x86)" -}}
-{{-     $programFiles64 := env "ProgramFiles" -}}
-{{-     $candidates := list -}}
-{{-     range $base := list $programFiles64 $programFiles32 -}}
-{{-       if $base -}}
-{{-         range glob (printf "%s/Beyond Compare */BComp.exe" $base) -}}
-{{-           $candidates = append $candidates . -}}
-{{-         end -}}
-{{-       end -}}
-{{-     end -}}
-{{-     if $candidates -}}
-{{-       $bcomp = $candidates | sortAlpha | reverse | first -}}
-{{-     end -}}
+{{-     $pattern = "Beyond Compare */BComp.exe" -}}
+{{-   end -}}
+{{-   if $pattern -}}
+{{-     $bcomp = includeTemplate "find" (dict
+          "folders" (includeTemplate "program-folders" . | fromJson)
+          "pattern" $pattern) -}}
 {{-   end -}}
 {{- end -}}
 {{- $bcomp -}}
