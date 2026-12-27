@@ -1,5 +1,11 @@
+{{- /* Zed sizes fonts in pixels, which equal points only on macOS. */ -}}
+{{- $fontSize := .font.size -}}
+{{- if ne .chezmoi.os "darwin" -}}
+{{-   $fontSize = round (mulf .font.size (divf 4 3)) 1 -}}
+{{- end -}}
 {
-  "buffer_font_size": 12,
+  "buffer_font_family": {{ .font.name | toJson }},
+  "buffer_font_size": {{ $fontSize }},
   "collaboration_panel": {
     "button": false
   },
