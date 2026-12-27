@@ -12,10 +12,12 @@
   "languages": {
     "C": {
       "format_on_save": "on",
+      "hard_tabs": true,
       "tab_size": 8
     },
     "C++": {
       "format_on_save": "on",
+      "hard_tabs": true,
       "tab_size": 8
     }
   },
