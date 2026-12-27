@@ -4,11 +4,13 @@
 
 {{- /* Query the system for available fonts. */ -}}
 {{- if eq .chezmoi.os "windows" -}}
-{{-   $fonts = output
-	"REG"
-	"QUERY"
-	"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
-	"/S" -}}
+{{-   $subkey := "Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" -}}
+{{-   range $hive := list "HKCU" "HKLM" -}}
+{{-     $key := printf "%s\\%s" $hive $subkey -}}
+{{-     if exec "REG" "QUERY" $key -}}
+{{-       $fonts = cat $fonts (output "REG" "QUERY" $key) -}}
+{{-     end -}}
+{{-   end -}}
 {{- else if lookPath "fc-list" -}}
 {{-   $fonts = output "fc-list" "-f" "%{family} %{style}\n" $name -}}
 {{- end -}}
