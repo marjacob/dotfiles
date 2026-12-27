@@ -1,0 +1,28 @@
+{{- /* The font for editors and terminals, and its size, as JSON. */ -}}
+{{- $fonts := "" -}}
+{{- $name := "Berkeley Mono" -}}
+
+{{- /* Query the system for available fonts. */ -}}
+{{- if eq .chezmoi.os "windows" -}}
+{{-   $fonts = output
+	"REG"
+	"QUERY"
+	"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
+	"/S" -}}
+{{- else if lookPath "fc-list" -}}
+{{-   $fonts = output "fc-list" "-f" "%{family} %{style}\n" $name -}}
+{{- end -}}
+
+{{- /* Select a standard font if $name is unavailable. */ -}}
+{{- $standard :=
+      (dict "darwin"  "Monaco"
+            "linux"   "Monospace"
+            "windows" "Consolas") -}}
+{{- if not (contains $name $fonts) -}}
+{{-   $name = get $standard .chezmoi.os -}}
+{{- end -}}
+
+{{- /* macOS draws a point smaller than Linux and Windows do. */ -}}
+{{- $size := ternary 14 11 (eq .chezmoi.os "darwin") -}}
+
+{{- dict "name" $name "size" $size | toJson -}}

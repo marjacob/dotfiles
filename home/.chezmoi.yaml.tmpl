@@ -1,38 +1,9 @@
-{{- $fontList := "" -}}
-{{- $fontName := "Berkeley Mono" -}}
-
-{{/* Query the system for available fonts. */}}
-{{- if eq .chezmoi.os "windows" -}}
-{{-   $fontList = output
-	"REG"
-	"QUERY"
-	"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
-	"/S" -}}
-{{- else if lookPath "fc-list" -}}
-{{-   $fontList = output "fc-list" "-f" "%{family} %{style}\n" $fontName -}}
-{{- end -}}
+{{- $font := includeTemplate "font" . | fromJson -}}
 
 {{/* Desktops lock after an hour by default. */}}
 {{- $idleLock := 300 -}}
 {{- if not (glob "/sys/class/power_supply/BAT*") -}}
 {{-   $idleLock = 3600 -}}
-{{- end -}}
-
-{{/* macOS draws a point smaller than Linux and Windows do. */}}
-{{- $fontSize := 11 -}}
-{{- if eq .chezmoi.os "darwin" -}}
-{{-   $fontSize = 14 -}}
-{{- end -}}
-
-{{/* Select a standard font if $fontName is unavailable. */}}
-{{- if not (contains $fontName $fontList) -}}
-{{-   if eq .chezmoi.os "darwin" -}}
-{{-     $fontName = "Monaco" -}}
-{{-   else if eq .chezmoi.os "linux" -}}
-{{-     $fontName = "Monospace" -}}
-{{-   else -}}
-{{-     $fontName = "Consolas" -}}
-{{-   end -}}
 {{- end -}}
 
 data:
@@ -41,8 +12,8 @@ data:
       x: 88
       y: 29
   font:
-    name: {{ $fontName }}
-    size: {{ $fontSize }}
+    name: {{ $font.name }}
+    size: {{ $font.size }}
   git:
     mail: marjacob@users.noreply.github.com
     user: marjacob
