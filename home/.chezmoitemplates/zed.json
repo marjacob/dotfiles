@@ -4,11 +4,6 @@
     "button": false
   },
   "disable_ai": true,
-  "icon_theme": {
-    "dark": "Zed (Default)",
-    "light": "Zed (Default)",
-    "mode": "system"
-  },
   "languages": {
     "C": {
       "format_on_save": "on",
