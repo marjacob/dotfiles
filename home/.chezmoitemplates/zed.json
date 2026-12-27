@@ -1,48 +1,44 @@
 {
   "buffer_font_size": 12,
-  "ui_font_size": 16,
-
-  "project_panel": {
-    "hide_root": true,
-    "git_status_indicator": true,
-    "diagnostic_badges": true,
-    "entry_spacing": "standard",
-    "dock": "left"
+  "collaboration_panel": {
+    "button": false
   },
-
+  "disable_ai": true,
+  "icon_theme": {
+    "dark": "Zed (Default)",
+    "light": "Zed (Default)",
+    "mode": "system"
+  },
   "languages": {
     "C": {
-      "tab_size": 8,
-      "format_on_save": "on"
+      "format_on_save": "on",
+      "tab_size": 8
     },
     "C++": {
-      "tab_size": 8,
-      "format_on_save": "on"
+      "format_on_save": "on",
+      "tab_size": 8
     }
   },
-
-  "wrap_guides": [80, 100],
-
-  "disable_ai": true,
+  "project_panel": {
+    "diagnostic_badges": true,
+    "dock": "left",
+    "entry_spacing": "standard",
+    "git_status_indicator": true,
+    "hide_root": true
+  },
   "telemetry": {
     "diagnostics": false,
     "metrics": false
   },
-
-  "collaboration_panel": {
-    "button": false
-  },
-  "title_bar": { "show_sign_in": false },
   "theme": {
-    "mode": "system",
+    "dark": "Gruvbox Dark",
     "light": "Gruvbox Light",
-    "dark": "Gruvbox Dark"
+    "mode": "system"
   },
-  "icon_theme": {
-    "mode": "system",
-    "light": "Zed (Default)",
-    "dark": "Zed (Default)"
+  "title_bar": {
+    "show_sign_in": false
   },
-
-  "vim_mode": true
+  "ui_font_size": 16,
+  "vim_mode": true,
+  "wrap_guides": [80, 100]
 }
