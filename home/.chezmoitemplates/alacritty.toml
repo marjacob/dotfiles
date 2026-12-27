@@ -27,17 +27,9 @@
             "normal"     $colorsNormal
             "primary"    $colorsPrimary) -}}
 
-{{- $fontBold       := (dict "family" .font.name "style" "Bold")        -}}
-{{- $fontBoldItalic := (dict "family" .font.name "style" "Bold Italic") -}}
-{{- $fontItalic     := (dict "family" .font.name "style" "Italic")      -}}
-{{- $fontNormal     := (dict "family" .font.name "style" "Regular")     -}}
-
 {{- $font :=
-      (dict "bold"                $fontBold
-            "bold_italic"         $fontBoldItalic
-            "builtin_box_drawing" false
-            "italic"              $fontItalic
-            "normal"              $fontNormal
+      (dict "builtin_box_drawing" false
+            "normal"              (dict "family" .font.name)
             "size"                .font.size) -}}
 
 {{- $windowDimensions :=
