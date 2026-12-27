@@ -25,6 +25,6 @@
 {{- end -}}
 
 {{- /* macOS draws a point smaller than Linux and Windows do. */ -}}
-{{- $size := ternary 14 11 (eq .chezmoi.os "darwin") -}}
+{{- $size := ternary 13 11 (eq .chezmoi.os "darwin") -}}
 
 {{- dict "name" $name "size" $size | toJson -}}
