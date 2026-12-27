@@ -12,6 +12,7 @@ set number
 set relativenumber
 set scrolloff=1
 set showmode
+set sidescrolloff=2
 set smartcase
 set visualbell
 
@@ -40,6 +41,8 @@ nnoremap <silent> <Leader>bp :action PreviousTab<CR>
 nnoremap <silent> <Leader>f :action ReformatCode<CR>
 nnoremap <silent> <Leader>q :action Exit<CR>
 nnoremap <silent> <Leader>r :action IdeaVim.ReloadVimRc.reload<CR>
+nnoremap <silent> <S-Tab> :action PreviousTab<CR>
+nnoremap <silent> <Tab> :action NextTab<CR>
 
 command! Debug action Debug
 command! Make action Build
