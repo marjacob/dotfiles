@@ -2,17 +2,14 @@
 {{- $fontName := "Berkeley Mono" -}}
 
 {{/* Query the system for available fonts. */}}
-{{- if eq .chezmoi.os "linux" -}}
-{{-   $command := "fc-list" -}}
-{{-   if lookPath $command -}}
-{{-     $fontList = output $command "-f" "%{family} %{style}\n" $fontName -}}
-{{-   end -}}
-{{- else if eq .chezmoi.os "windows" -}}
+{{- if eq .chezmoi.os "windows" -}}
 {{-   $fontList = output
 	"REG"
 	"QUERY"
 	"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
 	"/S" -}}
+{{- else if lookPath "fc-list" -}}
+{{-   $fontList = output "fc-list" "-f" "%{family} %{style}\n" $fontName -}}
 {{- end -}}
 
 {{/* Desktops lock after an hour by default. */}}
