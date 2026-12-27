@@ -27,9 +27,6 @@
             "normal"     $colorsNormal
             "primary"    $colorsPrimary) -}}
 
-{{- $env :=
-      (dict "TERM"       "xterm-256color") -}}
-
 {{- $fontBold       := (dict "family" .font.name "style" "Bold")        -}}
 {{- $fontBoldItalic := (dict "family" .font.name "style" "Bold Italic") -}}
 {{- $fontItalic     := (dict "family" .font.name "style" "Italic")      -}}
@@ -51,7 +48,6 @@
 
 {{- $config :=
       (dict "colors" $colors
-            "env"    $env
             "font"   $font
             "window" $window) -}}
 
