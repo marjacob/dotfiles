@@ -1,2 +1,5 @@
 # kanshi arranges the displays from the profiles in ~/.config/kanshi/config.
 exec kanshi
+
+# Reapply the layout since reloading Sway resets the displays.
+exec_always kanshictl reload
