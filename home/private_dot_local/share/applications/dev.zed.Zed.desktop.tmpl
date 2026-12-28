@@ -1,0 +1,21 @@
+{{- /* Remove the entry unless Zed is unpacked in ~/.opt/zed. */ -}}
+{{- $zed := joinPath .chezmoi.homeDir ".opt" "zed" -}}
+{{- if stat (joinPath $zed "bin" "zed") -}}
+[Desktop Entry]
+Type=Application
+Name=Zed
+GenericName=Text Editor
+Comment=A high-performance, multiplayer code editor
+Exec={{ $zed }}/bin/zed %U
+TryExec={{ $zed }}/bin/zed
+Icon={{ $zed }}/share/icons/hicolor/512x512/apps/zed.png
+Terminal=false
+StartupNotify=true
+Categories=Development;IDE;TextEditor;
+MimeType=application/x-zerosize;text/plain;x-scheme-handler/zed;
+Actions=NewWorkspace;
+
+[Desktop Action NewWorkspace]
+Name=Open a new workspace
+Exec={{ $zed }}/bin/zed --new %U
+{{  end -}}
