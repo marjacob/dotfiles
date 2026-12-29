@@ -1,0 +1,33 @@
+#!/bin/sh
+
+# Toggle the mute of the default speaker or microphone and show it in wob.
+# $1: sink or source.
+# $2: Path to wob's pipe.
+
+set -o errexit
+set -o nounset
+
+if [ "$#" -ne 2 ]; then
+  printf 'Usage: %s sink|source PIPE\n' "${0##*/}" >&2
+  exit 2
+fi
+
+readonly pipe="$2"
+
+# Pass the device to every pamixer call below.
+case "$1" in
+  sink) set -- ;;
+  source) set -- --default-source ;;
+  *)
+    printf '%s: Unknown device %s\n' "${0##*/}" "$1" >&2
+    exit 2
+    ;;
+esac
+
+pamixer "$@" --toggle-mute
+
+if [ "$(pamixer "$@" --get-mute)" = true ]; then
+  printf '0\n' > "${pipe}"
+else
+  pamixer "$@" --get-volume > "${pipe}"
+fi
