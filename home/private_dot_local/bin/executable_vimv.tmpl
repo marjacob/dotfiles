@@ -1,66 +1,339 @@
 #!/usr/bin/env bash
-set -eu
 
-# Lists the current directory's files in Vim, so you can edit it and save to rename them
-# USAGE: vimv [file1 file2]
-# https://github.com/thameera/vimv
+# Rename files by editing their names in the editor, one name per line.
 
-declare -r FILENAMES_FILE=$(mktemp "${TMPDIR:-/tmp}/vimv.XXXXXX")
+set -o errexit
+set -o nounset
+set -o pipefail
 
-trap '{ rm -f "${FILENAMES_FILE}" ; }' EXIT
-
-safeMove() {
-    local src="$1"
-    local dest="$2"
-    mkdir -p "$(dirname "$dest")"
-    if [ -e "$dest" ]; then
-        echo "WARN: Can't rename '$src' -> '$dest', destination exists!" >&2
-        return 1
-    fi
-    if git ls-files --error-unmatch "$src" > /dev/null 2>&1; then
-        git mv -- "$src" "$dest"
-    else
-        mv -n -- "$src" "$dest"
-    fi
+# Print the lines that occur more than once.
+# $@: Lines to compare.
+vimv_duplicates() {
+  printf '%s\n' "$@" | LC_ALL=C awk 'seen[$0]++ == 1'
 }
 
-if [ $# -ne 0 ]; then
-    src=( "$@" )
+# Tell whether a path exists, counting a symbolic link that leads nowhere.
+# $1: Path to test.
+vimv_exists() {
+  [[ -e $1 || -L $1 ]]
+}
+
+# Tell whether a path is another spelling of one that is being renamed.
+# $1: Path to look for.
+vimv_is_being_renamed() {
+  declare -i index
+
+  for ((index = 0; index < ${#old[@]}; ++index)); do
+    if [[ ${old[index]} == "${new[index]}" ]]; then
+      continue
+    fi
+
+    if [[ $1 -ef ${old[index]} ]]; then
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+# Print each changed path that lies inside a directory that is being renamed.
+# $@: Old names, followed by as many new names.
+vimv_nested() {
+  printf '%s\n' "$@" | LC_ALL=C awk -v total="$(($# / 2))" '
+    NR <= total { old[NR] = $0; next }
+    $0 != old[NR - total] {
+      renamed[old[NR - total]]
+      paths[++count] = old[NR - total]
+      paths[++count] = $0
+    }
+    END {
+      for (item = 1; item <= count; ++item) {
+        parent = paths[item]
+        while (sub(/\/+[^\/]*$/, "", parent)) {
+          if (parent in renamed) {
+            print paths[item]
+            break
+          }
+        }
+      }
+    }
+  '
+}
+
+# Tell whether a path is tracked by the Git repository we are in.
+# $1: Path to test.
+vimv_tracked() {
+  if [[ ${git} != yes ]]; then
+    return 1
+  fi
+
+  git --literal-pathspecs ls-files --error-unmatch -- "$1" > /dev/null 2>&1
+}
+
+# Print the index of each new name that no renamed path frees by name.
+# $@: Old names, followed by as many new names.
+vimv_unfreed() {
+  printf '%s\n' "$@" | LC_ALL=C awk -v total="$(($# / 2))" '
+    NR <= total { old[NR] = $0; next }
+    $0 != old[NR - total] { new[NR - total] = $0; freed[old[NR - total]] }
+    END {
+      for (line = 1; line <= total; ++line) {
+        if (line in new && !(new[line] in freed)) {
+          print line - 1
+        }
+      }
+    }
+  '
+}
+
+# Print a message to stderr.
+# $1: Message to print.
+vimv_warn() {
+  printf '%s: %s\n' "${0##*/}" "$1" >&2
+}
+
+# Rename one path, without ever replacing another.
+# Bash ignores errexit in a function called as a condition, so check each step.
+# $1: Path to rename.
+# $2: Path to rename it to.
+vimv_move() {
+  declare parent="${2%/*}"
+
+  if ! vimv_exists "$1"; then
+    vimv_warn "Cannot find $1"
+    return 1
+  fi
+
+  # A path such as /name has no parent to make.
+  if [[ $2 == */* && -n ${parent} ]]; then
+    if ! mkdir -p -- "${parent}"; then
+      return 1
+    fi
+  fi
+
+  # Checked after mkdir, since mkdir creates the target in a path like x/.
+  if vimv_exists "$2"; then
+    vimv_warn "Cannot rename $1 to $2 because $2 exists"
+    return 1
+  fi
+
+  if vimv_tracked "$1"; then
+    if ! git mv -- "$1" "$2"; then
+      return 1
+    fi
+  elif ! mv -n -- "$1" "$2"; then
+    return 1
+  fi
+
+  # Some versions of mv -n report success after declining to replace a file.
+  if vimv_exists "$1"; then
+    vimv_warn "Cannot rename $1 to $2"
+    return 1
+  fi
+}
+
+# Undo every rename made so far, most recent first, then exit with failure.
+vimv_undo_and_exit() {
+  declare -i index
+  declare -i logged="${#log_old[@]}"
+  declare -i last=$((logged - 1))
+  declare -i stuck=0
+
+  trap '' HUP INT TERM
+
+  # Only the most recent rename can be logged without having happened.
+  if ((logged > 0)); then
+    if vimv_exists "${log_old[last]}"; then
+      logged=last
+    elif ! vimv_exists "${log_new[last]}"; then
+      logged=last
+    fi
+  fi
+
+  for ((index = logged - 1; index >= 0; --index)); do
+    if ! vimv_move "${log_new[index]}" "${log_old[index]}"; then
+      vimv_warn "${log_old[index]} is left as ${log_new[index]}"
+      stuck+=1
+    fi
+  done
+
+  if ((stuck == 0)); then
+    vimv_warn "Nothing was renamed"
+  fi
+
+  exit 1
+}
+
+# Rename one path, logged first so that an interruption can be undone.
+# $1: Path to rename.
+# $2: Path to rename it to.
+vimv_rename() {
+  log_old+=("$1")
+  log_new+=("$2")
+
+  if ! vimv_move "$1" "$2"; then
+    vimv_undo_and_exit
+  fi
+}
+
+declare -a log_new=()
+declare -a log_old=()
+declare -a new=()
+declare -a old=()
+declare -a parked=()
+declare -i index
+
+if [[ $# -gt 0 ]]; then
+  old=("$@")
 else
-    IFS=$'\r\n' GLOBIGNORE='*' command eval 'src=($(ls -1A))'
+  # Renaming a repository's .git would cut its files off from their history.
+  GLOBIGNORE=".git"
+  # An exported BASHOPTS may turn on failglob, which overrides nullglob.
+  shopt -u failglob
+  shopt -s dotglob nullglob
+  old=(*)
+  shopt -u dotglob nullglob
+  unset GLOBIGNORE
 fi
 
-for ((i=0;i<${#src[@]};++i)); do
-    echo "${src[i]}" >> "${FILENAMES_FILE}"
+declare -i -r total="${#old[@]}"
+
+if ((total == 0)); then
+  vimv_warn "Nothing to rename"
+  exit 0
+fi
+
+for ((index = 0; index < total; ++index)); do
+  # A trailing slash would make a symbolic link stand for its directory.
+  while [[ ${old[index]} == ?*/ ]]; do
+    old[index]="${old[index]%/}"
+  done
+
+  if [[ ${old[index]} == *[$'\n\r']* ]]; then
+    vimv_warn "Cannot list ${old[index]} because its name has a line break"
+    exit 1
+  fi
+
+  if ! vimv_exists "${old[index]}"; then
+    vimv_warn "Cannot find ${old[index]}"
+    exit 1
+  fi
 done
 
-${EDITOR:-vi} "${FILENAMES_FILE}"
+repeated="$(vimv_duplicates "${old[@]}")"
 
-IFS=$'\r\n' GLOBIGNORE='*' command eval 'dest=($(cat "${FILENAMES_FILE}"))'
-IFS=$'\r\n' GLOBIGNORE='*' command eval 'dest_unique=($(cat "${FILENAMES_FILE}" | sort -u))'
-
-if (( ${#src[@]} != ${#dest[@]} )); then
-    echo "WARN: Number of files changed. Did you delete a line by accident? Aborting.." >&2
-    exit 1
+if [[ -n ${repeated} ]]; then
+  vimv_warn "${repeated%%$'\n'*} is listed more than once"
+  exit 1
 fi
 
-if (( ${#dest[@]} != ${#dest_unique[@]} )); then
-    echo "WARN: Destination filenames are not unique! Aborting.." >&2
+if list="$(mktemp "${TMPDIR:-/tmp}/vimv.XXXXXX")"; then
+  trap 'rm -f -- "${list}"' EXIT
+else
+  exit 1
+fi
+
+printf '%s\n' "${old[@]}" > "${list}"
+
+# The shell splits EDITOR the way Git does, so it may hold arguments.
+if ! sh -c "${EDITOR:-vi} \"\$@\"" sh "${list}"; then
+  vimv_warn "The editor failed"
+  exit 1
+fi
+
+while IFS= read -r line || [[ -n ${line} ]]; do
+  # An editor that saves with CRLF line endings leaves a carriage return.
+  line="${line%$'\r'}"
+
+  while [[ ${line} == ?*/ ]]; do
+    line="${line%/}"
+  done
+
+  new+=("${line}")
+done < "${list}"
+
+for ((index = 0; index < ${#new[@]}; ++index)); do
+  # Skipping an emptied line would shift every later name onto another file.
+  if [[ -z ${new[index]} ]]; then
+    vimv_warn "Line $((index + 1)) is empty"
     exit 1
+  fi
+done
+
+if ((${#new[@]} != total)); then
+  vimv_warn "Expected ${total} names but found ${#new[@]}"
+  exit 1
+fi
+
+repeated="$(vimv_duplicates "${new[@]}")"
+
+if [[ -n ${repeated} ]]; then
+  vimv_warn "${repeated%%$'\n'*} is the new name of more than one file"
+  exit 1
+fi
+
+# Moving a directory and a path inside it would depend on the list's order.
+nested="$(vimv_nested "${old[@]}" "${new[@]}")"
+
+if [[ -n ${nested} ]]; then
+  vimv_warn "${nested%%$'\n'*} is inside a directory that is being renamed"
+  exit 1
+fi
+
+while read -r index; do
+  if ! vimv_exists "${new[index]}"; then
+    continue
+  fi
+
+  # A name in another letter case can be the renamed file itself.
+  if [[ ${new[index]} -ef ${old[index]} ]]; then
+    continue
+  fi
+
+  if vimv_is_being_renamed "${new[index]}"; then
+    continue
+  fi
+
+  vimv_warn "${new[index]} exists"
+  exit 1
+done < <(vimv_unfreed "${old[@]}" "${new[@]}")
+
+declare git=no
+
+# This also fails quietly when Git is not installed.
+if git rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+  git=yes
 fi
 
 declare -i count=0
-EXT="vimv-tmp-$(date +%s)-${RANDOM}"
-for ((i=0;i<${#src[@]};++i)); do
-    if [ "${src[i]}" != "${dest[i]}" ]; then
-        safeMove "${src[i]}" "${dest[i]}.${EXT}" && ((++count))
-    fi
+declare -i step
+declare -r suffix="vimv-$$"
+
+trap 'vimv_warn "Interrupted"; vimv_undo_and_exit' HUP INT TERM
+
+for ((index = 0; index < total; ++index)); do
+  if [[ ${old[index]} == "${new[index]}" ]]; then
+    continue
+  fi
+
+  count+=1
+
+  # A name that is still taken is claimed later, once its owner has left.
+  if vimv_exists "${new[index]}"; then
+    vimv_rename "${old[index]}" "${old[index]}.${suffix}"
+    parked+=("${index}")
+  else
+    vimv_rename "${old[index]}" "${new[index]}"
+  fi
 done
 
-for ((i=0;i<${#src[@]};++i)); do
-    if [ "${src[i]}" != "${dest[i]}" ]; then
-        safeMove "${dest[i]}.${EXT}" "${dest[i]}" || : resume on error
-    fi
+for ((step = 0; step < ${#parked[@]}; ++step)); do
+  index="${parked[step]}"
+  vimv_rename "${old[index]}.${suffix}" "${new[index]}"
 done
 
-echo "$count" files renamed.
+if ((count == 1)); then
+  printf '1 file renamed\n'
+else
+  printf '%d files renamed\n' "${count}"
+fi
