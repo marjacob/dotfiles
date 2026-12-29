@@ -12,6 +12,7 @@ umask 077
 
 declare -r blur_timeout=3
 declare -rx branding="${HOME}/.branding.svg"
+declare -rx branding_size=512
 declare -rx caption="${USER:-}@${HOSTNAME}"
 declare -rx caption_font={{ .font.name | squote }}
 declare -rx caption_size=20
@@ -109,8 +110,16 @@ render_background() {
   grim -o "$1" -t jpeg -q 1 "${raw}" || return
 
   if [[ -r ${branding} ]]; then
+    # Fit any logo into the same box, since its own size is arbitrary.
+    declare -r size="$(jq -n "${branding_size} * ${scale} | round")"
+
     # A broken logo leaves the screenshot blurred without it.
-    if rsvg-convert --output "${logo}" --zoom "${scale}" "${branding}"; then
+    if rsvg-convert \
+      --height "${size}" \
+      --keep-aspect-ratio \
+      --output "${logo}" \
+      --width "${size}" \
+      "${branding}"; then
       filter="$(draw_branding "${scale}" "${filter}")"
       inputs+=(-i "${logo}")
     fi
