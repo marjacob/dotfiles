@@ -506,9 +506,6 @@ augroup vimrc.custom
         \   endif                            |
         \ endif
 
-  autocmd BufNewFile,BufRead *.sls,.clang-format
-        \ setfiletype yaml
-
   autocmd BufWritePost $MYVIMRC nested
         \ source % |
         \ redraw!  |
