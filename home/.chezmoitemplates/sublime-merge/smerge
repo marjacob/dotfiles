@@ -1,10 +1,16 @@
 {{- /* The path to Sublime Merge's smerge, or nothing. */ -}}
 {{- $smerge := lookPath "smerge" -}}
 {{- if not $smerge -}}
-{{-   if eq .chezmoi.os "windows" -}}
+{{-   $pattern := "" -}}
+{{-   if eq .chezmoi.os "darwin" -}}
+{{-     $pattern = "Sublime Merge.app/Contents/SharedSupport/bin/smerge" -}}
+{{-   else if eq .chezmoi.os "windows" -}}
+{{-     $pattern = "Sublime Merge/smerge.exe" -}}
+{{-   end -}}
+{{-   if $pattern -}}
 {{-     $smerge = includeTemplate "find" (dict
           "folders" (includeTemplate "program-folders" . | fromJson)
-          "pattern" "Sublime Merge/smerge.exe") -}}
+          "pattern" $pattern) -}}
 {{-   end -}}
 {{- end -}}
 {{- $smerge -}}
