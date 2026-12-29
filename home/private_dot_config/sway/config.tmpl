@@ -2,10 +2,8 @@
 
 # man 5 sway
 
-set $font_sway {{ print "pango:" .font.name " Regular " .font.size | quote }}
+set $font {{ print "pango:" .font.name " Regular " .font.size | quote }}
 
-# xev -event keyboard
-# xmodmap -pm
 set $mod Mod4
 
 set $left h
@@ -18,7 +16,7 @@ set $menu fuzzel
 set $terminal foot
 set $wallpaper ~/.wallpaper.jpg
 
-font $font_sway
+font $font
 
 include /etc/sway/config.d/*
 include config.d/*.conf
