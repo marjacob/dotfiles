@@ -33,10 +33,9 @@
 		"custom/power"
 	],
 
-{{- if and (not (stat "/sys/class/thermal/thermal_zone0"))
-	(stat "/sys/devices/pci0000:00/0000:00:18.3/hwmon") }}
+{{- if stat "/sys/devices/pci0000:00/0000:00:18.3/hwmon" }}
 
-	// Without a thermal zone the AMD CPU sensor is read through hwmon.
+	// The AMD CPU sensor reads the processor itself, unlike a thermal zone.
 	"temperature": {
 		"hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
 		"input-filename": "temp1_input"
