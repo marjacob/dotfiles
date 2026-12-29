@@ -515,14 +515,6 @@ vim.api.nvim_create_autocmd("BufWritePost", {
   end,
 })
 
-vim.api.nvim_create_autocmd({ "BufNewFile", "BufRead" }, {
-  group = custom,
-  pattern = { "*.sls", ".clang-format" },
-  callback = function()
-    vim.bo.filetype = "yaml"
-  end,
-})
-
 vim.api.nvim_create_autocmd("ColorScheme", {
   group = custom,
   callback = function()
