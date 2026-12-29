@@ -3,7 +3,7 @@
 {{- $result := dict }}
 {{- with $hexEditors := tuple
   (dict "console" true
-        "icon" "%$ComSpec%"
+        "icon" "%COMSPEC%"
         "name" "Hacker's View"
         "home" (printf "%s\\Programs\\Hiew" $paths.localAppData)
         "exec" "hiew.exe")
