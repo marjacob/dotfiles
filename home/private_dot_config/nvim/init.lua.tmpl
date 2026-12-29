@@ -467,6 +467,25 @@ local function switch_source_header()
 end
 
 --------------------------------------------------------------------------------
+-- Filetypes
+
+-- Detects a chezmoi template by its name without .tmpl, or by its content.
+local function detect_template(path, buffer)
+  local filetype = vim.filetype.match({
+    buf = buffer,
+    filename = path:gsub("%.tmpl$", ""),
+  })
+
+  return filetype or "template"
+end
+
+vim.filetype.add({
+  extension = {
+    tmpl = detect_template,
+  },
+})
+
+--------------------------------------------------------------------------------
 -- Autocommands
 
 local custom = vim.api.nvim_create_augroup("vimrc.custom", { clear = true })
