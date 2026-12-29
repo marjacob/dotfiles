@@ -1,14 +1,3 @@
-{{- if (eq .chezmoi.os "darwin") }}
-Code
-Code - OSS
-{{- else }}
-{{-   if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "void") }}
-Code
-{{-   else }}
-Code - OSS
-{{-   end }}
-{{- end }}
-
 {{- if ne .chezmoi.os "linux" }}
 darkman/
 environment.d/

@@ -218,7 +218,7 @@ if [ ! -s "${list}" ]; then
 fi
 
 # Optionally hand the metadata to the editor before muxing. A GUI editor needs a
-# flag that makes it wait, such as VISUAL="code --wait".
+# flag that makes it wait, such as VISUAL="zed --wait".
 if [ "${edit}" -eq 1 ]; then
   editor="${VISUAL:-${EDITOR:-vi}}"
   # Split the editor into words so that it can carry its own flags.
