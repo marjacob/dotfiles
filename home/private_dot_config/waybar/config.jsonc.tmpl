@@ -18,14 +18,14 @@
 		"cpu",
 		"memory",
 		"temperature",
-{{- if or (ne .chezmoi.os "linux") (glob "/sys/class/backlight/*") }}
+{{- if glob "/sys/class/backlight/*" }}
 		"backlight",
 {{- end }}
 		"keyboard-state",
-{{- if or (ne .chezmoi.os "linux") (glob "/sys/class/power_supply/BAT*") }}
+{{- if glob "/sys/class/power_supply/BAT*" }}
 		"battery",
 {{- end }}
-{{- if and (eq .chezmoi.os "linux") (stat "/etc/cron.daily/xbps-sync") }}
+{{- if stat "/etc/cron.daily/xbps-sync" }}
 		"custom/updates",
 {{- end }}
 		"clock",
@@ -33,8 +33,7 @@
 		"custom/power"
 	],
 
-{{- if and (eq .chezmoi.os "linux")
-	(not (stat "/sys/class/thermal/thermal_zone0"))
+{{- if and (not (stat "/sys/class/thermal/thermal_zone0"))
 	(stat "/sys/devices/pci0000:00/0000:00:18.3/hwmon") }}
 
 	// Without a thermal zone the AMD CPU sensor is read through hwmon.
@@ -53,9 +52,9 @@
 			"paused": "⏸"
 		}
 	},
-{{- if and (eq .chezmoi.os "linux") (stat "/etc/cron.daily/xbps-sync") }}
+{{- if stat "/etc/cron.daily/xbps-sync" }}
 
-	// Hides while nothing waits and lists the packages on hover.
+	// Hidden while nothing waits. Hover to list the packages.
 	"custom/updates": {
 		"exec": "${HOME}/.config/waybar/scripts/updates",
 		"return-type": "json",

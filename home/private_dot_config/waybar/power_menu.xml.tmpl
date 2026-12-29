@@ -10,7 +10,7 @@
 			<object class="GtkMenuItem" id="hibernate">
 				<property name="label">Hibernate</property>
 {{- /* Waybar needs the item so it is hidden where no resume device is set. */}}
-{{- if and (eq .chezmoi.os "linux") (stat "/sys/power/resume") }}
+{{- if stat "/sys/power/resume" }}
 {{-   if eq (include "/sys/power/resume" | trim) "0:0" }}
 				<property name="visible">False</property>
 				<property name="no-show-all">True</property>
