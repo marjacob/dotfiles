@@ -17,6 +17,10 @@ xkb/
 bcompare5/
 {{- end }}
 
+{{- if not (lookPath "qmk") }}
+qmk/
+{{- end }}
+
 {{- if or (ne .chezmoi.os "linux") (not (includeTemplate "sublime-merge/smerge" .)) }}
 sublime-merge/
 {{- end }}
