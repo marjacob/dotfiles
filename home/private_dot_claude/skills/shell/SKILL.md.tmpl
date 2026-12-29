@@ -5,8 +5,8 @@ description: >
   file with an sh or bash shebang, a *.sh file, a script in ~/.local/bin, a
   cron job, a CI task script, or a shell snippet meant to be saved. Covers
   sh versus bash, shebangs, shell options, shfmt house style, quoting,
-  variables, functions, messages and exit codes, command-line options, and
-  checking with shfmt and shellcheck.
+  variables, functions, control flow, messages and exit codes, command-line
+  options, and checking with shfmt and shellcheck.
 ---
 
 Shell scripts
@@ -105,6 +105,27 @@ gauge() {
 ```
 
 `# $@:` describes all arguments at once. Names are `snake_case`.
+
+Control flow
+------------
+
+- **Plain `if` blocks carry the logic.** Split a condition joined with `&&`
+  into nested `if` blocks or an early `continue` or `return`, and write
+  `if ! command; then …; fi` instead of `command || action`. A short test
+  on one line, such as `[[ -e $1 || -L $1 ]]`, is fine.
+
+  ```sh
+  if [ -n "${parent}" ]; then
+    if ! mkdir -p -- "${parent}"; then
+      return 1
+    fi
+  fi
+  ```
+
+- **errexit is off inside a function called as a condition,** after `if`,
+  `!`, `&&` or `||`, and in everything that function calls. Such a function
+  checks each step itself. A helper whose failure should end the script
+  calls the failure path itself, so its callers need no `|| fail`.
 
 Output, messages and exit codes
 -------------------------------
