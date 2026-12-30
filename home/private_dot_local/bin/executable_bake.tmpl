@@ -19,15 +19,23 @@ fi
 
 readonly MAKE
 
-# Print the version that Git describes from the nearest tag, or a short hash.
-git_version() {
+# Get the number of commits on the first-parent line of a range.
+# $1: Revision range, such as v1.0.0..HEAD.
+get_commit_count() {
+  "${GIT}" rev-list --count --first-parent "$1" 2> /dev/null
+}
+
+# Get the short hash of HEAD, ending in -dirty when the work tree has changes.
+get_commit_state() {
+  "${GIT}" describe --abbrev=8 --always --dirty --exclude '*' 2> /dev/null
+}
+
+# Get the nearest annotated version tag behind HEAD, such as v1.1.0-rc.1.
+get_version_tag() {
   "${GIT}" describe \
-    --abbrev=8 \
-    --always \
-    --dirty \
+    --abbrev=0 \
     --first-parent \
-    --long \
-    --tags \
+    --match 'v[0-9]*.[0-9]*.[0-9]*' \
     2> /dev/null
 }
 
@@ -48,8 +56,56 @@ if ! git_user="$("${GIT}" config --get user.name)"; then
   git_user="${LOGNAME:-$(id -un)}"
 fi
 
-if ! git_version="$(git_version)"; then
-  git_version="00000000"
+# Shallow clones lack the tags and commits that the version is counted from.
+if [ "$("${GIT}" rev-parse --is-shallow-repository)" = "true" ]; then
+  printf '%s: Unreliable version in a shallow clone\n' "${0##*/}" >&2
+fi
+
+if tag="$(get_version_tag)"; then
+  # Split v1.1.0-rc.1 into its numbers and suffix and count commits from it.
+  core="${tag#v}"
+  core="${core%%-*}"
+  git_version_major="${core%%.*}"
+  git_version_patch="${core#*.}"
+  git_version_minor="${git_version_patch%%.*}"
+  git_version_patch="${git_version_patch#*.}"
+  git_version_suffix="${tag#v"${core}"}"
+  range="${tag}..HEAD"
+else
+  # Use 0.0.0 when no version tag exists and count every commit from the root.
+  git_version_major=0
+  git_version_minor=0
+  git_version_patch=0
+  git_version_suffix=""
+  range="HEAD"
+fi
+
+if ! git_version_build="$(get_commit_count "${range}")"; then
+  git_version_build=0
+fi
+
+git_dirty=""
+
+if state="$(get_commit_state)"; then
+  git_commit_short="${state%-dirty}"
+
+  if [ "${git_commit_short}" != "${state}" ]; then
+    git_dirty=1
+  fi
+else
+  git_commit_short="00000000"
+fi
+
+git_version="${git_version_major}.${git_version_minor}.${git_version_patch}"
+git_version="${git_version}${git_version_suffix}"
+
+# Only a clean build on a tag gets a bare version that looks like a release.
+if [ "${git_version_build}" -gt 0 ] || [ -n "${git_dirty}" ]; then
+  git_version="${git_version}+${git_version_build}.g${git_commit_short}"
+
+  if [ -n "${git_dirty}" ]; then
+    git_version="${git_version}.dirty"
+  fi
 fi
 
 if preamble="$(mktemp)"; then
@@ -61,16 +117,22 @@ fi
 cat << EOF > "${preamble}"
 .SUFFIXES:
 
-BLANK        :=
-GIT          := ${GIT}
-GIT_BRANCH   := ${git_branch}
-GIT_COMMIT   := ${git_commit}
-GIT_USER     := ${git_user}
-GIT_VERSION  := ${git_version}
-GIT_WORKTREE := ${git_worktree}
-ORIGIN       := ${PWD}
-PREAMBLE     := ${preamble}
-SPACE        := \$(BLANK) \$(BLANK)
+BLANK             :=
+GIT               := ${GIT}
+GIT_BRANCH        := ${git_branch}
+GIT_COMMIT        := ${git_commit}
+GIT_COMMIT_SHORT  := ${git_commit_short}
+GIT_DIRTY         := ${git_dirty}
+GIT_USER          := ${git_user}
+GIT_VERSION       := ${git_version}
+GIT_VERSION_BUILD := ${git_version_build}
+GIT_VERSION_MAJOR := ${git_version_major}
+GIT_VERSION_MINOR := ${git_version_minor}
+GIT_VERSION_PATCH := ${git_version_patch}
+GIT_WORKTREE      := ${git_worktree}
+ORIGIN            := ${PWD}
+PREAMBLE          := ${preamble}
+SPACE             := \$(BLANK) \$(BLANK)
 
 # Example: \$(call path.parent,/foo/bar/baz)
 path.parent = \$(patsubst %/,%,\$(dir \$(1)))
