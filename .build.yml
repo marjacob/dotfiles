@@ -1,5 +1,5 @@
 environment:
-  BAKE: dotfiles/home/private_dot_local/bin/executable_bake
+  BAKE: dotfiles/home/private_dot_local/bin/executable_bake.tmpl
   GIST: 728cef658cd0057fc912cf1a2bff7912
   GITHUB_MIRROR: marjacob/dotfiles
   SECRET: secrets/github.com.txt
