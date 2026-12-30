@@ -1,12 +1,11 @@
 #!/bin/sh
 
-# Run make at the top of the Git work tree, with Git details and helpers set.
+# Run make at the top of the Git work tree with Git details and helpers set.
 
 set -o errexit
 set -o nounset
 
-readonly GIT="${GIT:-${GIT_EXECUTABLE:-${GIT_BINARY:-git}}}"
-readonly MKTEMP="${MKTEMP:-mktemp}"
+readonly GIT="${GIT:-git}"
 readonly XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
 
 # Prefer gmake because macOS ships a GNU Make too old for --eval.
@@ -46,14 +45,14 @@ if ! git_commit="$("${GIT}" rev-parse HEAD 2> /dev/null)"; then
 fi
 
 if ! git_user="$("${GIT}" config --get user.name)"; then
-  git_user=${LOGNAME:-$(id -un)}
+  git_user="${LOGNAME:-$(id -un)}"
 fi
 
 if ! git_version="$(git_version)"; then
   git_version="00000000"
 fi
 
-if preamble="$("${MKTEMP}")"; then
+if preamble="$(mktemp)"; then
   trap 'rm -f -- "${preamble}"' EXIT
 else
   exit 1
