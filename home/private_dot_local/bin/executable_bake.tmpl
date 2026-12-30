@@ -115,9 +115,11 @@ else
 fi
 
 cat << EOF > "${preamble}"
+.DELETE_ON_ERROR:
 .SUFFIXES:
 
 BLANK             :=
+COMMA             := ,
 GIT               := ${GIT}
 GIT_BRANCH        := ${git_branch}
 GIT_COMMIT        := ${git_commit}
@@ -133,6 +135,12 @@ GIT_WORKTREE      := ${git_worktree}
 ORIGIN            := ${PWD}
 PREAMBLE          := ${preamble}
 SPACE             := \$(BLANK) \$(BLANK)
+
+# Example: \$(info one\$(NEWLINE)two)
+define NEWLINE
+
+
+endef
 
 # Example: \$(call path.parent,/foo/bar/baz)
 path.parent = \$(patsubst %/,%,\$(dir \$(1)))
