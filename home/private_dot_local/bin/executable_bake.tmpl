@@ -108,13 +108,8 @@ if [ "${git_version_build}" -gt 0 ] || [ -n "${git_dirty}" ]; then
   fi
 fi
 
-if preamble="$(mktemp)"; then
-  trap 'rm -f -- "${preamble}"' EXIT
-else
-  exit 1
-fi
-
-cat << EOF > "${preamble}"
+# Export the preamble so that $(value PREAMBLE) can be useful for debugging.
+export PREAMBLE="\
 .DELETE_ON_ERROR:
 .SUFFIXES:
 
@@ -133,7 +128,6 @@ GIT_VERSION_MINOR := ${git_version_minor}
 GIT_VERSION_PATCH := ${git_version_patch}
 GIT_WORKTREE      := ${git_worktree}
 ORIGIN            := ${PWD}
-PREAMBLE          := ${preamble}
 SPACE             := \$(BLANK) \$(BLANK)
 
 # Example: \$(info one\$(NEWLINE)two)
@@ -161,10 +155,10 @@ path.walk = \$(sort\\
 -include ${HOME}/.bake.mk
 -include ${git_worktree}/mk/bake.mk
 -include ${git_worktree}/.bake.mk
-EOF
+"
 
-"${MAKE}" \
+exec "${MAKE}" \
   --directory "${git_worktree}" \
-  --eval "include ${preamble}" \
+  --eval "${PREAMBLE}" \
   --no-print-directory \
   "$@"
