@@ -91,10 +91,6 @@ path.walk = \$(sort\\
 -include ${XDG_CONFIG_HOME}/bake/preamble.mk
 -include ${HOME}/.bake.mk
 -include ${git_worktree}/mk/bake.mk
-
-ifneq (${git_user},)
--include ${git_worktree}/mk/user/${git_user}.mk
-endif
 EOF
 
 "${MAKE}" \
