@@ -121,9 +121,10 @@ CSR only gave it to companies under an NDA, so ask the person to find a copy.
 Versions 2.5 and 2.6.6 have been analysed, and 2.6.6 has the key descriptions.
 Treat a copy as untrusted, so **analyse it as data and don't run it**:
 
-1. The installer is made with Inno Setup, and `7z` can't unpack it. Its files
-   are one raw LZMA1 stream after the bytes `zlb\x1a`, starting with 5 bytes of
-   LZMA properties. Python's `lzma` module can decompress it with `FORMAT_RAW`.
+1. The installer is made with Inno Setup, and `7z` can't unpack it. The Windows
+   tool [innounp][ino] can. Without it, the files are one raw LZMA1 stream after
+   the bytes `zlb\x1a`, starting with 5 bytes of LZMA properties. Python's
+   `lzma` module can decompress it with `FORMAT_RAW`.
 2. The key descriptions are UTF-16 text near `PSKEY_INITIAL_BOOTMODE`, with each
    short description just before its name. `strings` on macOS doesn't find
    UTF-16, so search for `(?:[\x20-\x7e]\x00){4,}` in Python.
@@ -172,6 +173,7 @@ hasn't been examined.
 
 [hid]: https://www.ezurio.com/documentation/application-note-bt800-series-hid-proxypdf
 [hig]: https://media.digikey.com/pdf/Data%20Sheets/Laird%20Technologies/BT800-ST.pdf
+[ino]: https://innounp.sourceforge.net/
 [led]: https://www.ezurio.com/documentation/application-note-bt800-wlan-coexistence-schemes-and-led-indicationpdf
 [rem]: https://github.com/bluez/bluez/commit/e2e198ced468
 [tbd]: https://github.com/wmertens/textblade-dongler
