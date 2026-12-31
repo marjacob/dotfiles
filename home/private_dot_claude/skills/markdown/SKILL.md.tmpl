@@ -39,8 +39,21 @@ Wrapping
 
 Prose is hard-wrapped at 80 columns. Fill each line as close to 80 as possible,
 and reword a little when that brings a line closer, rather than wrapping early.
-A line may run past 80 only when it can't be broken, such as a link definition,
-a URL or a table row.
+Only the last line of a paragraph or list item may end well short of 80. A line
+may run past 80 only when it can't be broken, such as a link definition, a URL
+or a table row.
+
+Keep an inline code span on one line. When it doesn't fit, move it whole to the
+next line, and reword the line it left behind so that it still fills up. So
+instead of the first paragraph below, write the second.
+
+```markdown
+Rewriting pushed history needs the user's approval first, and then `git push
+--force-with-lease`, never plain `--force`.
+
+Rewriting pushed history needs the user's approval first, and after that it uses
+`git push --force-with-lease`, never plain `--force`.
+```
 
 Lists
 -----
@@ -93,9 +106,9 @@ Pad the cells so the columns line up in plain text, and right-align numbers with
 a colon in the separator row.
 
 ```markdown
-| # | Mount       | Size  | Filesystem |
+| # | Mount       |  Size | Filesystem |
 |--:|:------------|------:|:-----------|
-| 1 | `/boot/efi` | 1 GB  | vfat       |
+| 1 | `/boot/efi` |  1 GB | vfat       |
 | 2 |             | 64 GB | swap       |
 ```
 
