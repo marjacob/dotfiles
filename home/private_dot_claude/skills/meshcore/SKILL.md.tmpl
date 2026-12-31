@@ -136,9 +136,9 @@ at meshcore.io/flasher needs the ROM's download mode.
 - **On `303a:1001`** esptool and the web flasher can reset the chip themselves,
   so updating over USB should work without buttons. That is *untested*.
 
-On Linux, `/dev/ttyACM*` takes membership of the **`dialout` group**, which
-needs a new login to apply, and the web flasher needs **Chromium**, because
-Firefox lacks WebSerial.
+On Linux, opening `/dev/ttyACM*` takes membership of the **`dialout` group**,
+which only applies after a new login, and the web flasher needs **Chromium**,
+because Firefox lacks WebSerial.
 
 The flasher's error disappears on switching back to the terminal. For a
 screenshot of it, capture the screen with `grim` every second in the background
