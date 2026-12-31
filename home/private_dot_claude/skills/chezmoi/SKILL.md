@@ -13,9 +13,9 @@ chezmoi
 =======
 
 The user's home directory is managed by chezmoi. The source of truth is the
-repository in `~/.local/share/chezmoi`, published and shared by every
-machine. A file edited in place is overwritten by the next apply, and never
-reaches the other machines.
+repository in `~/.local/share/chezmoi`, published and shared by every machine. A
+file edited in place is overwritten by the next apply, and never reaches the
+other machines.
 
 Before changing a file
 ----------------------
@@ -27,8 +27,8 @@ chezmoi source-path ~/.config/fish/config.fish
 ```
 
 - **Managed**: edit the source it prints, never the file in place.
-- **Not managed**: ask the user whether to add it to chezmoi
-  (`chezmoi add`, then edit the source) or to edit it in place.
+- **Not managed**: ask the user whether to add it to chezmoi (`chezmoi add`,
+  then edit the source) or to edit it in place.
 
 Reading the source
 ------------------
@@ -45,31 +45,30 @@ attributes as prefixes and suffixes:
 | `.tmpl`                      | A Go template, rendered on apply        |
 | `run_once_`, `run_onchange_` | A script, under `.chezmoiscripts/<os>/` |
 
-- **Template data** comes from `~/.config/chezmoi/chezmoi.yaml`, which
-  `chezmoi init` renders from `home/.chezmoi.yaml.tmpl` (`.font`, `.git`,
-  …), plus chezmoi's own `.chezmoi.os`, `.chezmoi.username` and so on.
+- **Template data** comes from `~/.config/chezmoi/chezmoi.yaml`, which `chezmoi
+  init` renders from `home/.chezmoi.yaml.tmpl` (`.font`, `.git`, …), plus
+  chezmoi's own `.chezmoi.os`, `.chezmoi.username` and so on.
 - **Shared files** live in `home/.chezmoitemplates/`. Each target is then a
-  short `.tmpl` that includes one, so a program configured in
-  `~/.config/…` on one system and `AppData/…` on another shares a single
-  file: `{{- template "vimrc" . -}}`. Edit the shared file, not a copy.
+  short `.tmpl` that includes one, so a program configured in `~/.config/…` on
+  one system and `AppData/…` on another shares a single file: `{{- template
+  "vimrc" . -}}`. Edit the shared file, not a copy.
 - **Every directory carries a `.chezmoiignore.tmpl`,** usually empty, so a
   condition about what a system gets can be added where it belongs. A new
   directory gets one too.
-- **Every file ends in `.tmpl`,** even without template code, so a condition
-  can be added later without a rename. The exceptions: `.chezmoidata.yaml`,
-  the shared files in `.chezmoitemplates/`, `empty_` files, and a file whose
-  content uses `{{` literally, which rendering would mangle (this skill is
-  one).
-- Some targets keep the encoding and line endings of the program that reads
-  them (CRLF, ISO-8859). Preserve them.
+- **Every file ends in `.tmpl`,** even without template code, so a condition can
+  be added later without a rename. The exceptions: `.chezmoidata.yaml`, the
+  shared files in `.chezmoitemplates/`, `empty_` files, and a file whose content
+  uses `{{` literally, which rendering would mangle (this skill is one).
+- Some targets keep the encoding and line endings of the program that reads them
+  (CRLF, ISO-8859). Preserve them.
 
 Differences between machines
 ----------------------------
 
 Two kinds, solved two ways.
 
-**Differs by OS, or by something stable on disk**: a condition in the
-`.tmpl` file or in `home/.chezmoi.yaml.tmpl`:
+**Differs by OS, or by something stable on disk**: a condition in the `.tmpl`
+file or in `home/.chezmoi.yaml.tmpl`:
 
 ```gotmpl
 {{- $fontSize := 11 -}}
@@ -84,10 +83,10 @@ export WINSYSROOT=/opt/winsdk
 {{- end }}
 ```
 
-**Belongs to one machine** (its displays, its hardware, private settings):
-keep it out of the repository. The shared config includes a local file or a
-drop-in folder through the program's own include mechanism, and chezmoi
-manages only the include:
+**Belongs to one machine** (its displays, its hardware, private settings): keep
+it out of the repository. The shared config includes a local file or a drop-in
+folder through the program's own include mechanism, and chezmoi manages only the
+include:
 
 ```text
 # ~/.config/kanshi/config
@@ -95,15 +94,14 @@ include ~/.config/kanshi/config.d/*.conf
 ```
 
 - When an include that matches nothing is an error, chezmoi manages one
-  placeholder in the folder that explains what goes there and keeps the
-  pattern matching (`~/.config/kanshi/config.d/README.conf`).
-- Where a program reads a single extra file instead of a folder, the same
-  idea is a `.local` file: `~/.gitconfig.local`, `~/.profile.local`,
+  placeholder in the folder that explains what goes there and keeps the pattern
+  matching (`~/.config/kanshi/config.d/README.conf`).
+- Where a program reads a single extra file instead of a folder, the same idea
+  is a `.local` file: `~/.gitconfig.local`, `~/.profile.local`,
   `~/.vimrc.local`.
 
-Either way, **never write a hostname, username or other identifying value
-into the repository,** not even in a condition, because it is published.
-Using
+Either way, **never write a hostname, username or other identifying value into
+the repository,** not even in a condition, because it is published. Using
 `.chezmoi.username` to build a path at render time is fine, since the value
 never reaches the repository.
 
@@ -118,24 +116,22 @@ chezmoi apply ~/.config/fish/config.fish
 ```
 
 `chezmoi status` shows two columns. The first says whether the file on disk
-changed since the last apply, and the second whether applying will change
-it.
+changed since the last apply, and the second whether applying will change it.
 
 - **Second column only (` M`, ` A`)**: apply.
 - **First column too (`MM`)**: something changed the file on disk, often the
-  program itself. Look at `chezmoi diff`. Usually the source should win:
-  apply with `--force`. If the change on disk looks deliberate or
-  important, show it to the user and ask whether to bring it into the
-  source instead.
-- **Anything you did not expect** in the paths you changed is a reason to
-  stop and ask.
+  program itself. Look at `chezmoi diff`. Usually the source should win: apply
+  with `--force`. If the change on disk looks deliberate or important, show it
+  to the user and ask whether to bring it into the source instead.
+- **Anything you did not expect** in the paths you changed is a reason to stop
+  and ask.
 
 chezmoi init
 ------------
 
 When chezmoi warns that the config file template has changed, `chezmoi init`
-regenerates the config. It can silently undo a value someone set by hand,
-so compare first:
+regenerates the config. It can silently undo a value someone set by hand, so
+compare first:
 
 ```sh
 chezmoi execute-template --init \
@@ -144,8 +140,8 @@ chezmoi execute-template --init \
 ```
 
 - **No difference, or only line endings**: run `chezmoi init`.
-- **A value would change**: ask. If the current value is the one wanted,
-  put it into the template as a condition instead of losing it.
+- **A value would change**: ask. If the current value is the one wanted, put it
+  into the template as a condition instead of losing it.
 
 Afterwards
 ----------

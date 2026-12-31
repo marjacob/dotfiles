@@ -15,10 +15,10 @@ Shell scripts
 Shell and shebang
 -----------------
 
-- **POSIX sh by default.** Use bash only when the script genuinely needs a
-  bash feature, such as arrays.
-- **Shebang**: `#!/bin/sh` for sh, `#!/usr/bin/env bash` for bash. `/bin/sh`
-  is always there, while bash lives in different places (Homebrew, NixOS).
+- **POSIX sh by default.** Use bash only when the script genuinely needs a bash
+  feature, such as arrays.
+- **Shebang**: `#!/bin/sh` for sh, `#!/usr/bin/env bash` for bash. `/bin/sh` is
+  always there, while bash lives in different places (Homebrew, NixOS).
 - **Options,** always spelled out, never `set -eu`:
 
   ```sh
@@ -28,8 +28,8 @@ Shell and shebang
 
   In bash, strict mode adds `set -o pipefail`.
 
-- A command expected to fail is handled where it runs, with `if !` or
-  `|| true`, so errexit stays on.
+- A command expected to fail is handled where it runs, with `if !` or `|| true`,
+  so errexit stays on.
 
 Formatting
 ----------
@@ -40,14 +40,13 @@ The house style is:
 shfmt -bn -ci -i=2 -s -sr
 ```
 
-Two spaces, indented `case` branches, `&&` and `||` starting the continued
-line, simplified code, and a space after redirections (`> "${file}"`).
-Always pass the flags, because without them shfmt follows `.editorconfig`,
-and a repository whose default is tabs turns the script into tabs.
+Two spaces, indented `case` branches, `&&` and `||` starting the continued line,
+simplified code, and a space after redirections (`> "${file}"`). Always pass the
+flags, because without them shfmt follows `.editorconfig`, and a repository
+whose default is tabs turns the script into tabs.
 
-Lines stay within 80 columns. A command that doesn't fit on one line gets
-each option on its own line, together with its value, and the operands
-last:
+Lines stay within 80 columns. A command that doesn't fit on one line gets each
+option on its own line, together with its value, and the operands last:
 
 ```sh
 clang \
@@ -58,45 +57,43 @@ clang \
   hello.c
 ```
 
-A blank line separates a compound command (`if`, `for`, `while`, `case`)
-from the statements before and after it, unless it opens or closes the
-enclosing block.
+A blank line separates a compound command (`if`, `for`, `while`, `case`) from
+the statements before and after it, unless it opens or closes the enclosing
+block.
 
 Variables
 ---------
 
 - **Braces on named variables, always quoted**: `"${name}"`. Positional and
-  special parameters stay bare: `$1`, `$#`, `"$@"`. The one exception is
-  what `shfmt -s` removes: quotes around a lone expansion inside bash's
-  `[[ ]]`, where they are not needed.
-- **Upper case is reserved for the environment**: variables the user is
-  expected to provide or change (`FFMPEG`, `OUTPUT`, `BITRATE`), and
-  standard ones (`HOME`, `TMPDIR`, `XDG_CONFIG_HOME`). Everything the script
-  defines for itself is lower case, constants included.
-- **Constants**: `readonly` in sh, `declare -r` in bash
-  (`readonly list="${work}/concat.txt"`).
-- **In bash, declare what a variable is** when it matters: `declare -a` for
-  an array, `declare -A` for an associative array, `declare -i` for an
-  integer. Inside a function, `declare` also makes the variable local.
-- **The main tools a script is built around** get an upper-case override
-  with a default, and are listed under "Environment:" in the help with any
-  other variable the user may set. Common utilities (`sed`, `awk`, `grep`)
-  are called directly.
+  special parameters stay bare: `$1`, `$#`, `"$@"`. The one exception is what
+  `shfmt -s` removes: quotes around a lone expansion inside bash's `[[ ]]`,
+  where they are not needed.
+- **Upper case is reserved for the environment**: variables the user is expected
+  to provide or change (`FFMPEG`, `OUTPUT`, `BITRATE`), and standard ones
+  (`HOME`, `TMPDIR`, `XDG_CONFIG_HOME`). Everything the script defines for
+  itself is lower case, constants included.
+- **Constants**: `readonly` in sh, `declare -r` in bash (`readonly
+  list="${work}/concat.txt"`).
+- **In bash, declare what a variable is** when it matters: `declare -a` for an
+  array, `declare -A` for an associative array, `declare -i` for an integer.
+  Inside a function, `declare` also makes the variable local.
+- **The main tools a script is built around** get an upper-case override with a
+  default, and are listed under "Environment:" in the help with any other
+  variable the user may set. Common utilities (`sed`, `awk`, `grep`) are called
+  directly.
 
   ```sh
   readonly FFMPEG="${FFMPEG:-ffmpeg}"
   ```
 
-- **No `local` in sh**: POSIX does not define it, and shellcheck warns
-  (SC3043). Give function variables names that cannot clash, or make the
-  function a subshell, `name() ( … )`, when it must not touch the caller's
-  variables.
+- **No `local` in sh**: POSIX does not define it, and shellcheck warns (SC3043).
+  Give function variables names that cannot clash, or make the function a
+  subshell, `name() ( … )`, when it must not touch the caller's variables.
 
 Functions
 ---------
 
-Every function has a comment: a one-line summary, then one line per
-argument.
+Every function has a comment: a one-line summary, then one line per argument.
 
 ```sh
 # Get audio bitrate in bits per second.
@@ -109,10 +106,10 @@ gauge() {
 Control flow
 ------------
 
-- **Plain `if` blocks carry the logic.** Split a condition joined with `&&`
-  into nested `if` blocks or an early `continue` or `return`, and write
-  `if ! command; then …; fi` instead of `command || action`. A short test
-  on one line, such as `[[ -e $1 || -L $1 ]]`, is fine.
+- **Plain `if` blocks carry the logic.** Split a condition joined with `&&` into
+  nested `if` blocks or an early `continue` or `return`, and write `if !
+  command; then …; fi` instead of `command || action`. A short test on one line,
+  such as `[[ -e $1 || -L $1 ]]`, is fine.
 
   ```sh
   if [ -n "${parent}" ]; then
@@ -122,10 +119,10 @@ Control flow
   fi
   ```
 
-- **errexit is off inside a function called as a condition,** after `if`,
-  `!`, `&&` or `||`, and in everything that function calls. Such a function
-  checks each step itself. A helper whose failure should end the script
-  calls the failure path itself, so its callers need no `|| fail`.
+- **errexit is off inside a function called as a condition,** after `if`, `!`,
+  `&&` or `||`, and in everything that function calls. Such a function checks
+  each step itself. A helper whose failure should end the script calls the
+  failure path itself, so its callers need no `|| fail`.
 
 Output, messages and exit codes
 -------------------------------
@@ -139,19 +136,19 @@ Output, messages and exit codes
   printf '%s: Cannot find %s\n' "${0##*/}" "${MAGICK}" >&2
   ```
 
-- **Exit codes**: 0 for success, 1 for failure, 2 for misuse (an unknown
-  option, a missing argument).
+- **Exit codes**: 0 for success, 1 for failure, 2 for misuse (an unknown option,
+  a missing argument).
 
 Command-line options
 --------------------
 
 A script that takes options has:
 
-- a `usage()` here-doc with `Usage:`, a description, `Options:` and, when
-  tools can be overridden, `Environment:`
+- a `usage()` here-doc with `Usage:`, a description, `Options:` and, when tools
+  can be overridden, `Environment:`
 - `-h` and `--help`, plus a long form for every option
-- a `case` loop over the arguments that honours `--`, and exits 2 with a
-  message on anything it does not know
+- a `case` loop over the arguments that honours `--`, and exits 2 with a message
+  on anything it does not know
 
 A script without options needs none of this.
 
@@ -178,8 +175,8 @@ Patterns
 
 - **Whether a command exists**: `command -v name > /dev/null 2>&1`, never
   `which`.
-- **Argument lists in sh,** which has no arrays, are built with `set --`.
-  In bash, use a `declare -a` array instead:
+- **Argument lists in sh,** which has no arrays, are built with `set --`. In
+  bash, use a `declare -a` array instead:
 
   ```sh
   set -- -hide_banner -i "${list}"
@@ -191,8 +188,8 @@ Patterns
   "${FFMPEG}" "$@"
   ```
 
-- **`--` before file operands** for tools that accept it (`rm`, `ln`,
-  `cat`), so a name starting with `-` is not read as an option.
+- **`--` before file operands** for tools that accept it (`rm`, `ln`, `cat`), so
+  a name starting with `-` is not read as an option.
 - **The last command** is run with `exec` when nothing follows it.
 
 Checking
@@ -205,8 +202,8 @@ shfmt -bn -ci -i=2 -s -sr -d script
 shellcheck script
 ```
 
-- A `# shellcheck disable=SCxxxx` goes on the one line that needs it, with
-  a comment above saying why.
+- A `# shellcheck disable=SCxxxx` goes on the one line that needs it, with a
+  comment above saying why.
 - A chezmoi template script cannot be checked as it is stored, because its
   template code is not shell. Check what it renders to instead:
 

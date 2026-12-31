@@ -23,11 +23,11 @@ Language and toolchain
 ----------------------
 
 - **Standard**: the newest published C standard, adopted as soon as it is
-  published. Use its features freely, without guards or an older fallback.
-  Today that is C23 (`-std=c2x` where the compiler still needs it).
+  published. Use its features freely, without guards or an older fallback. Today
+  that is C23 (`-std=c2x` where the compiler still needs it).
 - **Compilers**: clang first, GCC and mingw-w64 alongside. Windows builds
-  cross-compile with clang against the native WinSDK in `${WINSYSROOT}`,
-  and the `make` skill has the details. Do not write for `cl.exe`.
+  cross-compile with clang against the native WinSDK in `${WINSYSROOT}`, and the
+  `make` skill has the details. Do not write for `cl.exe`.
 
   ```sh
   clang \
@@ -40,9 +40,9 @@ Language and toolchain
 
 - **Warnings are errors**: build with `-Wall -Wextra -Wpedantic -Werror`.
 - **Link statically** in most cases, the C runtime included.
-- **Windows means the MSVC CRT**: it has no POSIX. Keep calls such as
-  `getopt`, `strndup` or `getcwd` behind `#ifdef _WIN32` and use the CRT or
-  Win32 equivalent on the other side, or write the code without them.
+- **Windows means the MSVC CRT**: it has no POSIX. Keep calls such as `getopt`,
+  `strndup` or `getcwd` behind `#ifdef _WIN32` and use the CRT or Win32
+  equivalent on the other side, or write the code without them.
 
 Formatting
 ----------
@@ -50,12 +50,12 @@ Formatting
 - **Tabs for indentation, spaces for alignment.** Indent with tab characters
   (width 8) to the block's level, then align with spaces. The code then reads
   correctly at any tab width.
-- **80 columns, counting a tab as 8.** This is a design constraint rather
-  than a formatter detail, so write within it from the start. When a line
-  will not fit, prefer a shorter precise name, a named local or a helper
-  over a wrapped expression.
-- **Braces on every block**, even a single statement. Never a braceless
-  `if`, `else`, `for` or `while`.
+- **80 columns, counting a tab as 8.** This is a design constraint rather than a
+  formatter detail, so write within it from the start. When a line will not fit,
+  prefer a shorter precise name, a named local or a helper over a wrapped
+  expression.
+- **Braces on every block**, even a single statement. Never a braceless `if`,
+  `else`, `for` or `while`.
 - **The return type goes on its own line**, for definitions and prototypes.
 - **Functions without parameters say `void`**: `size_t vm_page_size(void);`.
 - Anything else (brace placement, alignment of consecutive declarations,
@@ -80,10 +80,10 @@ Comments
 --------
 
 - `/* block comments */` only, never `//`.
-- Comments say **why**, in plain sentences: an invariant, a platform quirk,
-  a reason a check exists. Never narrate what the next line does.
-- A comment in a header states the contract: what the function returns,
-  what failure looks like, which error codes it reports, and who owns what.
+- Comments say **why**, in plain sentences: an invariant, a platform quirk, a
+  reason a check exists. Never narrate what the next line does.
+- A comment in a header states the contract: what the function returns, what
+  failure looks like, which error codes it reports, and who owns what.
 
 ```c
 /*
@@ -107,15 +107,14 @@ Header layout
 Top to bottom, each group separated by a blank line:
 
 1. `#pragma once`
-2. System headers, with `<windows.h>` first and platform headers inside
-   `#ifdef _WIN32` / `#else` blocks.
+2. System headers, with `<windows.h>` first and platform headers inside `#ifdef
+   _WIN32` / `#else` blocks.
 3. Project headers (`"arena.h"`).
 4. Standard C headers (`<stdbool.h>`, `<stddef.h>`, …).
 5. Macros, each guarded with `#ifndef`.
 6. Types.
 7. An `extern "C"` block holding only the non-inline prototypes.
-8. `static inline` definitions, after the `extern "C"` block, never inside
-   it.
+8. `static inline` definitions, after the `extern "C"` block, never inside it.
 
 ```c
 #pragma once
@@ -157,26 +156,26 @@ Naming
 - `snake_case` for functions, variables and struct members.
 - Typedef every struct and enum, with a `PascalCase` name: `Arena`, `Text`,
   `EntryKind`.
-- `UPPER_SNAKE_CASE` for macros and enum constants, and `PascalCase` for
-  macro parameters (`ARRAY_SIZE(Array)`).
+- `UPPER_SNAKE_CASE` for macros and enum constants, and `PascalCase` for macro
+  parameters (`ARRAY_SIZE(Array)`).
 - Globals take a `g_` prefix. File-local helpers take short verbs (`grow`,
   `unwrap`) because the file already supplies the context.
-- A variable that feeds an API is named after that API's parameter, even
-  when the API's naming differs from ours (`cchWideChar`, `cbMultiByte`).
+- A variable that feeds an API is named after that API's parameter, even when
+  the API's naming differs from ours (`cchWideChar`, `cbMultiByte`).
 
 Object lifecycle
 ----------------
 
-- **`make_*` can never fail.** It returns the struct in a known empty state
-  and does no work: no allocation, no system call. Every field is spelled
-  out in a designated initialiser, including the zero ones.
+- **`make_*` can never fail.** It returns the struct in a known empty state and
+  does no work: no allocation, no system call. Every field is spelled out in a
+  designated initialiser, including the zero ones.
 - **Setup happens on first use.** The first call that needs the resource
   (`*_next`, `*_commit`, `*_enqueue`) acquires it, and that call reports the
   failure.
 - **`_close` releases**, and is safe on a value straight from `make_*`, on a
   partly set-up value, and twice in a row. It leaves the empty state behind.
-- There is no fallible `_init`. A type that would need one takes its
-  arguments in `make_*` and defers the work to first use.
+- There is no fallible `_init`. A type that would need one takes its arguments
+  in `make_*` and defers the work to first use.
 
 ```c
 Queue queue = make_queue(sizeof(Job)); /* cannot fail */
@@ -192,11 +191,11 @@ queue_close(&queue); /* safe whatever happened */
 -------
 
 - `const` on every local assigned once, declared at the point of first use.
-- `const` on value and pointer parameters in **definitions**:
-  `char *const buffer, const size_t capacity`. Prototypes leave it out,
-  since it is not part of the interface.
-- Storage class, then qualifiers, then type: `static const int`, never
-  `const static int`.
+- `const` on value and pointer parameters in **definitions**: `char *const
+  buffer, const size_t capacity`. Prototypes leave it out, since it is not part
+  of the interface.
+- Storage class, then qualifiers, then type: `static const int`, never `const
+  static int`.
 
 Comparisons
 -----------
@@ -204,20 +203,19 @@ Comparisons
 - **Never use `!`.** Not on booleans, pointers, integers or `BOOL`.
 - Booleans: test plainly when the name reads well (`if (exists)`), otherwise
   compare with `false`: `if (grow(queue) == false)`.
-- Pointers: always `== NULL` or `!= NULL`, including optional
-  out-parameters. Never `if (ptr)`.
+- Pointers: always `== NULL` or `!= NULL`, including optional out-parameters.
+  Never `if (ptr)`.
 - Integers: compare explicitly: `if (count == 0)`.
 
 Control flow
 ------------
 
-- Validate at the top and return early, so the happy path runs straight
-  down.
+- Validate at the top and return early, so the happy path runs straight down.
 - At most three scopes deep in a function. Deeper logic becomes a helper.
 - A function does one thing. Splitting is preferred to nesting.
-- **One test per `if`.** A condition joins at most two tests with one `&&`
-  or one `||`, never both. Anything longer becomes sequential `if`s, which
-  suit early returns, or nested ones, within the three-scope limit:
+- **One test per `if`.** A condition joins at most two tests with one `&&` or
+  one `||`, never both. Anything longer becomes sequential `if`s, which suit
+  early returns, or nested ones, within the three-scope limit:
 
 ```c
 if (path == NULL) {
@@ -235,9 +233,9 @@ if (is_absolute(path)) {
 }
 ```
 
-- **When every failure ends the same way,** nest the success path in
-  single-test `if`s and let the failures fall through to one fallback
-  `return`, rather than returning the fallback from each:
+- **When every failure ends the same way,** nest the success path in single-test
+  `if`s and let the failures fall through to one fallback `return`, rather than
+  returning the fallback from each:
 
 ```c
 static UINT
@@ -263,9 +261,9 @@ get_dpi(const HWND window)
 }
 ```
 
-- **The conditional operator is used sparingly,** for a short choice between
-  two plain values. It is never nested and never has side effects, and
-  anything more becomes an `if`:
+- **The conditional operator is used sparingly,** for a short choice between two
+  plain values. It is never nested and never has side effects, and anything more
+  becomes an `if`:
 
 ```c
 const char *const unit = (count == 1) ? "item" : "items";
@@ -289,19 +287,19 @@ while (last > root) {
 Error handling
 --------------
 
-- A function that can fail says so in its return value: `false`, `NULL`,
-  zero, or an empty value such as `(Text){0}`. Error details never go in
-  the return value.
+- A function that can fail says so in its return value: `false`, `NULL`, zero,
+  or an empty value such as `(Text){0}`. Error details never go in the return
+  value.
 - The reason goes in the operating system's error slot: `errno` on POSIX,
   `SetLastError` on Windows. Callers read it there.
 - Use portable error codes the project maps to each platform's native value
   (`EINVAL` / `ERROR_INVALID_PARAMETER`), not raw platform codes.
-- **Failing is one statement.** The project has a helper that sets the
-  error and evaluates to the return value. The examples here call it
-  `fail(Error, Value)`, but use whatever the project has.
-- Setting the success code on purpose is a valid signal. A function that
-  returns empty both at the end and on failure clears the error at the end,
-  so the caller can tell the two apart.
+- **Failing is one statement.** The project has a helper that sets the error and
+  evaluates to the return value. The examples here call it `fail(Error, Value)`,
+  but use whatever the project has.
+- Setting the success code on purpose is a valid signal. A function that returns
+  empty both at the end and on failure clears the error at the end, so the
+  caller can tell the two apart.
 - Out-parameters are written only on success.
 
 ```c
@@ -323,26 +321,25 @@ queue_peek(const Queue *const queue)
 Overflow
 --------
 
-Overflow is taken seriously. Wrapped arithmetic on a size is a memory
-safety bug, not an edge case.
+Overflow is taken seriously. Wrapped arithmetic on a size is a memory safety
+bug, not an edge case.
 
-- **No unchecked arithmetic on sizes, counts, offsets or indices.** Every
-  `+`, `-`, `*`, `/`, `%`, rounding and `++`/`--` goes through a checked
-  helper that returns `bool`, reports overflow through the error slot, and
-  writes its result only on success.
-- **Conversions are checked both ways**: `int` ↔ `size_t`,
-  `size_t` → `DWORD`, and so on. Where the type widths make a check
-  impossible to fail, compile it out with a preprocessor width comparison
-  instead of deleting it.
+- **No unchecked arithmetic on sizes, counts, offsets or indices.** Every `+`,
+  `-`, `*`, `/`, `%`, rounding and `++`/`--` goes through a checked helper that
+  returns `bool`, reports overflow through the error slot, and writes its result
+  only on success.
+- **Conversions are checked both ways**: `int` ↔ `size_t`, `size_t` → `DWORD`,
+  and so on. Where the type widths make a check impossible to fail, compile it
+  out with a preprocessor width comparison instead of deleting it.
 - **`count * size` is checked before allocating**, never after.
-- **API results are checked before use**: a negative `int` from `vsnprintf`
-  or a zero from `WideCharToMultiByte` is a failure, not a length.
+- **API results are checked before use**: a negative `int` from `vsnprintf` or a
+  zero from `WideCharToMultiByte` is a failure, not a length.
 - **Raw arithmetic is allowed only where an invariant already bounds the
-  values**, such as an offset that can never pass a capacity checked
-  earlier. A comment names the invariant. A caller's input is never
-  bounded, so a fast unchecked helper never sees it.
-- **Tests cover the edges**: `0`, `1`, `SIZE_MAX`, and the values either
-  side of a page or power-of-two boundary.
+  values**, such as an offset that can never pass a capacity checked earlier. A
+  comment names the invariant. A caller's input is never bounded, so a fast
+  unchecked helper never sees it.
+- **Tests cover the edges**: `0`, `1`, `SIZE_MAX`, and the values either side of
+  a page or power-of-two boundary.
 
 ```c
 static inline bool
@@ -387,8 +384,8 @@ Cleanup without `goto`
 Never use `goto`. Make teardown safe to run whatever happened, then run it
 unconditionally:
 
-- Put the object in its empty state before anything can fail, so `_close`
-  works on every path.
+- Put the object in its empty state before anything can fail, so `_close` works
+  on every path.
 - Where one function owns a temporary, record whether it was acquired and
   release it once at the end.
 
@@ -421,12 +418,12 @@ print_message(const size_t size)
 Memory
 ------
 
-- Arenas (reserve address space up front, commit pages as they are needed)
-  suit code that allocates a lot or frees everything at once. They are a
-  lot of machinery for code that rarely allocates, where plain `malloc`
-  and `free` are fine.
-- Whatever the allocator, a function that allocates temporary memory says
-  why in a comment when it is not obvious.
+- Arenas (reserve address space up front, commit pages as they are needed) suit
+  code that allocates a lot or frees everything at once. They are a lot of
+  machinery for code that rarely allocates, where plain `malloc` and `free` are
+  fine.
+- Whatever the allocator, a function that allocates temporary memory says why in
+  a comment when it is not obvious.
 
 Macros
 ------
