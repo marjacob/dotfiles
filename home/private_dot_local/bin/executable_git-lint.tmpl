@@ -65,8 +65,9 @@ cleanup() {
 }
 
 trap cleanup EXIT
-trap 'cleanup; exit 130' INT
-trap 'cleanup; exit 143' TERM
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 readonly log_file="${tmpdir}/COMMIT_LOG"
 readonly vim_file="${tmpdir}/gitlint.vim"

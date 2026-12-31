@@ -56,6 +56,9 @@ readonly temporary="${TMPDIR:-/tmp}"
 
 if work="$(mktemp -d "${temporary%/}/m4b.XXXXXX")"; then
   trap 'rm -rf -- "${work}"' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
 else
   exit 1
 fi
