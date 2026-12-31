@@ -123,6 +123,17 @@ function _G.format_expression(cmd)
   return 0
 end
 
+-- Formats Python with the settings of the closest pyproject.toml.
+function _G.format_python()
+  return _G.format_expression({
+    vim.bo.formatprg,
+    "format",
+    "--quiet",
+    "--stdin-filename=" .. vim.fn.expand("%:p"),
+    "-",
+  })
+end
+
 -- Formats a shell script in the dialect that its syntax script recognised.
 function _G.format_shell()
   local dialects = { bash = "bash", posix = "posix", sh = "posix" }
@@ -624,9 +635,8 @@ vim.api.nvim_create_autocmd("FileType", {
   group = custom,
   pattern = "python",
   callback = function()
-    if set_formatter("BLACK", "black") then
-      vim.bo.formatexpr =
-        "v:lua.format_expression([&formatprg, '-l', &textwidth, '-q', '-'])"
+    if set_formatter("RUFF", "ruff") then
+      vim.bo.formatexpr = "v:lua.format_python()"
     end
   end,
 })
