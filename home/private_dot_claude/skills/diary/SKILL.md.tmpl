@@ -1,11 +1,12 @@
 ---
 name: diary
 description: >
-  Apply this skill before working on anything specific to this machine, and
-  whenever you learn a lasting fact about it: installed tools and SDKs and
-  where they live, hardware, OS quirks, services, local overrides, or a dead
-  end worth remembering. Covers reading, verifying and updating the
-  machine's diary in ~/.local/share/diary.
+  Apply this skill before working on anything specific to this machine, such
+  as installing, removing or configuring software, and whenever you learn a
+  lasting fact about it: installed tools and SDKs and where they live,
+  hardware, OS quirks, services, local overrides, or a dead end worth
+  remembering. Covers reading, verifying and updating the machine's diary in
+  ~/.local/share/diary.
 ---
 
 Diary
@@ -36,6 +37,10 @@ Layout
 
 Reading
 -------
+
+Read the diary before installing, removing or configuring software, and not only
+when the task looks like it is about this machine, because a note may say how
+such a change is done here, such as a list of packages to keep current.
 
 1. Read `README.md`, then only the notes that matter for the task.
 2. **Treat every note as a lead, not a fact.** The machine may have changed
@@ -70,9 +75,9 @@ WinSDK location in the diary").
 Committing
 ----------
 
-Follow the `git` skill, with one exception: diary commits get a body whenever
-the why isn't obvious from the subject, without asking first. Commit after each
-change, and never push.
+Follow the `git` skill, with one exception, which is that diary commits get a
+body whenever the why isn't obvious from the subject, without asking first.
+Commit after each change, and never push.
 
 ```text
 docs(toolchains): Note where the WinSDK lives
@@ -98,9 +103,9 @@ Knowledge about this machine, kept by its agents and its owner. The
 history is in Git, and each commit says why a note changed.
 
 The notes describe this machine as it was when each was written. Treat
-them as leads, not facts: check a path, version or setting before relying
-on it, and when a note turns out to be wrong, fix it and say why in the
-commit.
+them as leads rather than facts, so check a path, version or setting
+before relying on it, and when a note turns out to be wrong, fix it and
+say why in the commit.
 
 Notes
 -----
