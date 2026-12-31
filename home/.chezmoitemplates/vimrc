@@ -467,7 +467,15 @@ function! GoFormat()
 endfunction
 
 function! PythonFormat()
-  return s:FormatExpression([&formatprg, '-l', &textwidth, '-q', '-'])
+  const l:command = [
+        \ &formatprg,
+        \ 'format',
+        \ '--quiet',
+        \ '--stdin-filename=' .. expand('%:p'),
+        \ '-',
+        \ ]
+
+  return s:FormatExpression(l:command)
 endfunction
 
 function! ShellFormat()
@@ -553,7 +561,7 @@ augroup vimrc.custom
         \ setlocal textwidth=0
 
   autocmd FileType python
-        \ if s:SetFormatter('BLACK', 'black')  |
+        \ if s:SetFormatter('RUFF', 'ruff')    |
         \   setlocal formatexpr=PythonFormat() |
         \ endif
 
