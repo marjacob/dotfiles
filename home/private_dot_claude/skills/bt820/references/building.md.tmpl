@@ -1,0 +1,96 @@
+Building the BT820 tools
+========================
+
+Do this first, on Linux, unless the tools are already there. It needs a C
+compiler, `curl`, `pkg-config`, `tar` with xz support, the development files of
+libusb 1.0, and BlueZ and `lsusb` for using the tools afterwards.
+
+Start in an empty folder. The finished tools end up in `bin/` there.
+
+bccmd
+-----
+
+BlueZ 5.55 is the last version with `bccmd`. If the download is gone, the same
+source is tag `5.55` in <https://github.com/bluez/bluez>. The SHA-256 of the
+archive should be:
+
+```text
+8863717113c4897e2ad3271fc808ea245319e6fd95eed2e934fae8e0894e9b88
+```
+
+It builds without running `configure`:
+
+```sh
+mkdir bin
+curl -fsSLO https://cdn.kernel.org/pub/linux/bluetooth/bluez-5.55.tar.xz
+tar xf bluez-5.55.tar.xz
+cp -r bluez-5.55/tools tools-bootmode
+cd bluez-5.55
+ln -sfn ../lib lib/bluetooth
+: > config.h
+
+build() {
+  gcc -std=gnu11 -O2 -w -DVERSION='"5.55"' -I. -Ilib -I"$1" -o "$2" \
+    "$1/bccmd.c" "$1/csr.c" "$1/csr_3wire.c" "$1/csr_bcsp.c" \
+    "$1/csr_h4.c" "$1/csr_hci.c" "$1/csr_usb.c" "$1/ubcsp.c" \
+    lib/bluetooth.c lib/hci.c
+}
+
+build tools ../bin/bccmd
+```
+
+bccmd-bootmode
+--------------
+
+The same program with a command for the mode variable. Add this function to
+`tools-bootmode/bccmd.c`, just before `cmd_rand`:
+
+```c
+/* BlueSuite's btcli calls this variable bootmode; it is not a stored key. */
+static int cmd_bootmode(int transport, int argc, char *argv[])
+{
+	uint8_t array[8];
+
+	memset(array, 0, sizeof(array));
+
+	if (argc > 1) {
+		array[0] = atoi(argv[1]);
+		return transport_write(transport, 0x683b, array, 8);
+	}
+
+	if (transport_read(transport, 0x683b, array, 8) < 0)
+		return -1;
+
+	printf("%d\n", array[0] | (array[1] << 8));
+
+	return 0;
+}
+```
+
+Add this line to the command table, before the one for `rand`:
+
+```c
+	{ "bootmode",  cmd_bootmode,  "[mode]",              "Get or set current boot mode"   },
+```
+
+Then build it in the same shell and folder as above, and go back:
+
+```sh
+build ../tools-bootmode ../bin/bccmd-bootmode
+cd ..
+```
+
+csr-hid2hci
+-----------
+
+It asks a dongle in HID mode to restart in Bluetooth mode. The source is
+`csr-hid2hci.c`, next to this file, so replace `SKILL` with the skill's folder:
+
+```sh
+gcc -O2 -o bin/csr-hid2hci SKILL/references/csr-hid2hci.c \
+  $(pkg-config --cflags --libs libusb-1.0)
+```
+
+It prints "This should say 0: 0" when it works. It looks for `0a12:100b`,
+`0a12:100c` and `04bf:100b`, which is the ID of the same kind of dongle from
+TDK. A dongle with another ID in HID mode needs it added there.

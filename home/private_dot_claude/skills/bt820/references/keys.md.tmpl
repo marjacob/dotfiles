@@ -1,0 +1,177 @@
+Settings of the BT820
+=====================
+
+The CSR8510 keeps its settings as numbered PS keys, each a list of 16-bit words
+in hexadecimal. `bccmd` reads and writes them in Bluetooth mode.
+
+Stores
+------
+
+| Store   | Number   | Kept without power |
+|:--------|:---------|:-------------------|
+| `psi`   | `0x0001` | Yes, in the EEPROM |
+| `psram` | `0x0008` | No                 |
+
+Choose one with `-s`. `psset`, `psclr` and `psload` use temporary memory when
+none is given.
+
+Keys that matter
+----------------
+
+| Key    | Name or use                             | Value                  |
+|:-------|:----------------------------------------|:-----------------------|
+| `0001` | `PSKEY_BDADDR`, the address             | Never change           |
+| `02b4` | `PSKEY_USR42`, the **secret** pairing   | Written by the dongle  |
+| `03b9` | Keeps the mode when the host resets USB | `0001`                 |
+| `03cd` | `PSKEY_INITIAL_BOOTMODE`                | `0002`, factory `0000` |
+| `0538` | Matches the USB product ID in HID mode  | `100b`                 |
+
+- **Written by the dongle itself** in HID mode: `02aa`, `02ae` and `02b1` to
+  `02b4`.
+
+Writing a key
+-------------
+
+- **One word**: `psset KEY VALUE`, as for the boot mode.
+- **Longer keys**: `psset` wants single bytes for these, so put the key in a
+  file in the format of `psread`, and use `psload -s STORE FILE`. *Untested.*
+
+Factory settings
+----------------
+
+`factory.psr`, next to this file, holds the factory settings of a BT820, except
+for the few that belong to one dongle and the firmware patches. Use it to check
+another dongle, or to look up an original value. **Never load the whole file**
+into a dongle, because it is incomplete. This lists the keys that differ, where
+`0001`, `01f6`, `212d` to `2139` and `21f7` to `222d` always show up, since they
+were left out:
+
+```sh
+grep '^&' factory.psr | sort > expected
+grep '^&' BACKUP | sort | diff expected - | grep -oE '^[<>] &[0-9a-f]{4}'
+```
+
+**HID mode needs these keys**, and they must be in place before `03cd` is set to
+2: `04b0` to `04b2`, `04b8` to `04ba`, `04f8`, `04f9` and `0538` to `053e`.
+Writing them to a dongle that lacks them is *untested*.
+
+Boot mode
+---------
+
+There are two different things called boot mode:
+
+- **Key `03cd`** is the mode after power-up. A stored 0 gives mode 1. It has no
+  effect from temporary memory, because a warm reset doesn't read it there.
+- **BCCMD variable `0x683b`** sets the mode for the next warm reset, and lasts
+  until power is lost. It isn't a PS key, and ordinary `bccmd` doesn't know it,
+  which is why `bccmd-bootmode` exists. Reading it gives the running mode, so it
+  still says 1 right after being set to 2. That is not an error.
+
+LED
+---
+
+The blue LED is most likely controlled by software. In the schematic that Laird
+gives as its dongle design, it sits between 3.3 V and the chip's PIO 0
+(`WLAN_ACTIVE`), so it lights when that pin is low. `PSKEY_USR15` (`0299`) sets
+its pattern, and `PSKEY_USR1` (`028b`) has to be `0001` for that to work. `0299`
+has four words for each of six states:
+
+| Words    | State        | Factory value         | Pattern    |
+|:---------|:-------------|:----------------------|:-----------|
+| 0 to 3   | Idle         | `000a 000a 0001 0001` | Slow flash |
+| 4 to 7   | Inquiry      | `0001 0001 0004 0001` | Fast flash |
+| 8 to 11  | Page         | `0004 0004 0001 0001` | Slow flash |
+| 12 to 15 | Scan         | `0000 0000 0000 0000` | Off        |
+| 16 to 19 | Connected    | `0001 0001 0001 0001` | Fast pulse |
+| 20 to 23 | Data flowing | `0001 0001 0004 0001` | Fast flash |
+
+The four words are:
+
+1. **Time on**, in steps of 128 ms. `000f` and up means always on.
+2. **Time off**, in steps of 128 ms.
+3. **Pulses** in each round.
+4. **Pause** before the next round, in seconds.
+
+`ffff 0000 0000 0000` is steadily on, and four zeros is off. So 24 words of
+`0000` should turn the LED off entirely.
+
+Changing it is *untested*, and so is whether HID mode follows this key at all,
+since Ezurio describes it for Bluetooth mode. To try it, back up, load the new
+`0299` into `psram`, start HID mode without a replug and type. A replug undoes
+it. Only write it to `psi` when that has worked.
+
+**Leave the keys that assign pins alone.** Ezurio warns that a wrong pin or an
+unsupported coexistence scheme (`2480` to `2485`) can make the module unusable.
+Tape is the safe answer.
+
+BlueSuite
+---------
+
+BlueSuite is CSR's set of Windows tools. Nothing in this skill needs it, but
+**it is the best place to look when something more has to be discovered**, so
+suggest getting a copy when the sources below don't have the answer. It is where
+these were found:
+
+- **The `bootmode` variable**, `0x683b`, in the `btcli` program, which has a
+  table of the names and numbers of all BCCMD variables.
+- **Descriptions of the PS keys**, often with their possible values, which are
+  far more detailed than the names in BlueZ.
+
+CSR only gave it to companies under an NDA, so ask the person to find a copy.
+Versions 2.5 and 2.6.6 have been analysed, and 2.6.6 has the key descriptions.
+Treat a copy as untrusted, so **analyse it as data and don't run it**:
+
+1. The installer is made with Inno Setup, and `7z` can't unpack it. Its files
+   are one raw LZMA1 stream after the bytes `zlb\x1a`, starting with 5 bytes of
+   LZMA properties. Python's `lzma` module can decompress it with `FORMAT_RAW`.
+2. The key descriptions are UTF-16 text near `PSKEY_INITIAL_BOOTMODE`, with each
+   short description just before its name. `strings` on macOS doesn't find
+   UTF-16, so search for `(?:[\x20-\x7e]\x00){4,}` in Python.
+3. The help files are CHM files inside the same data. Each starts with `ITSF`,
+   and `7z` can unpack them once they are cut out.
+
+Pairing record
+--------------
+
+This is background, since the dongle writes `02b4` itself when it pairs.
+`textblade-dongler` instead pairs the keyboard through BlueZ and writes the
+record by hand, which someone reports doing with an HHKB Professional Hybrid. It
+is the only known way for a keyboard that insists on a passkey, and it is
+*untested* here.
+
+The record is the keyboard's address, the word `1482`, then EDiv, Rand and the
+long-term key from BlueZ's `info` file for the keyboard. What `1482` means is
+not known, and it may differ between keyboards. The keys must come from LE
+legacy pairing, so Secure Connections has to be off (`btmgmt sc off`), or EDiv
+and Rand are zero. The byte order is in the project's README and `make-hid.sh`.
+
+Rescuing a bricked dongle
+-------------------------
+
+A dongle that no longer shows up on USB can't be reached with `bccmd`. The chip
+also has an SPI interface for programming, which shares its pins with PCM.
+Laird's schematic has test pads for them on the dongle's board: TP1 to TP4 for
+PCM, and TP9 (`SPI_PCM#_SEL`) to choose between the two. It takes a CSR USB-SPI
+adapter and CSR's tools. *Untested.*
+
+Sources
+-------
+
+- [BT800 Series HID Proxy][hid], Ezurio's application note
+- [BT800 WLAN Coexistence Schemes and LED Indication][led], where the LED
+  patterns are described
+- [BT800-ST Hardware Integration Guide][hig], with the dongle's schematic in
+  section 12.1.2
+- `tools/csr.h` in BlueZ 5.55, which numbers most of the keys
+- [textblade-dongler][tbd], which does the same for another keyboard. Its issues
+  tell of dongles that bricked.
+- [The commit that removed `bccmd` from BlueZ][rem]
+
+Ezurio also lists a download called "HID Proxy noBlueSuite" for the BT820, which
+hasn't been examined.
+
+[hid]: https://www.ezurio.com/documentation/application-note-bt800-series-hid-proxypdf
+[hig]: https://media.digikey.com/pdf/Data%20Sheets/Laird%20Technologies/BT800-ST.pdf
+[led]: https://www.ezurio.com/documentation/application-note-bt800-wlan-coexistence-schemes-and-led-indicationpdf
+[rem]: https://github.com/bluez/bluez/commit/e2e198ced468
+[tbd]: https://github.com/wmertens/textblade-dongler

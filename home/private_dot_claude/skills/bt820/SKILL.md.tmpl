@@ -1,0 +1,214 @@
+---
+name: bt820
+description: >
+  Use for anything about the Laird (Ezurio) BT820 USB dongle, or another
+  CSR8510 dongle in HID proxy mode, where a Bluetooth LE keyboard works as a
+  plain USB keyboard even before an OS has booted. Covers checking its mode,
+  building the tools, pairing or replacing a keyboard, switching between HID
+  and Bluetooth mode, backing up and changing its settings (PS keys) with
+  bccmd, its LED, and troubleshooting in UEFI.
+---
+
+Laird BT820 as a keyboard dongle
+================================
+
+The BT820 is a USB dongle with a CSR8510 A10 chip. From the factory it is an
+ordinary Bluetooth adapter. In HID proxy mode it handles Bluetooth LE itself and
+shows up as a USB keyboard and mouse, so the host needs no Bluetooth software
+and the keyboard should work in UEFI too.
+
+Everything here was tested on a BT820 unless it says *untested*. Say which it is
+when suggesting something, and don't work out again what is recorded here.
+
+What is needed
+--------------
+
+- **Using the dongle** in HID mode, and pairing a keyboard with it, needs
+  nothing. Any computer will do.
+- **Changing its mode or settings** needs Linux with root access, BlueZ for its
+  `btmgmt` command, and three small tools that have to be built first, as
+  described in **`references/building.md`**: `bccmd`, `bccmd-bootmode` and
+  `csr-hid2hci`. The commands below run from the folder they were built in. A
+  virtual machine with USB passthrough should do, but that is *untested*, and
+  the dongle has to be attached again each time it changes mode.
+- **`references/keys.md`** explains the settings, the boot modes, the LED and
+  the sources, and has a way to try with a bricked dongle. Read it before
+  changing anything other than the boot mode, and before setting up a new
+  dongle.
+
+Rules
+-----
+
+- **Back up before writing**, and only trust a backup that reads the same twice.
+- **A backup holds secret pairing keys** once a keyboard has been paired. Never
+  print, commit or publish it. When comparing backups, show only the names of
+  the keys that differ.
+- **Change one key at a time** and read it back. A malformed pairing record
+  (`02b4`) is reported to brick dongles, so never write one by hand.
+- **Never run `make-hid.sh`** from the `textblade-dongler` project. It writes
+  that record, and it isn't needed.
+- **Never change `PSKEY_BDADDR`** (`0001`), the dongle's own address.
+- **Ask before a permanent write.** In Bluetooth mode the dongle is no keyboard,
+  so make sure there is another way to type.
+
+Checking the mode
+-----------------
+
+```sh
+lsusb | grep 0a12
+```
+
+| USB ID      | Mode      | Number | The host sees        |
+|:------------|:----------|-------:|:---------------------|
+| `0a12:0001` | Bluetooth |      1 | A Bluetooth adapter  |
+| `0a12:100b` | HID proxy |      2 | A keyboard and mouse |
+
+Settings can only be read or written in Bluetooth mode.
+
+Reaching the settings
+---------------------
+
+If the dongle is in HID mode, switch it to Bluetooth mode, which lasts until it
+loses power, and give it time to restart:
+
+```sh
+sudo bin/csr-hid2hci
+sleep 6
+```
+
+Then find the adapter and power it on, because `bccmd` can't reach it before
+that. It is often not `hci0`, since the computer may have an adapter of its own.
+All of this was tested with BlueZ's `bluetoothd` service stopped, so stop it
+first if it is running:
+
+```sh
+adapter=""
+
+for path in /sys/class/bluetooth/hci*; do
+  usb="$(readlink -f "${path}/device/..")"
+
+  if [ "$(cat "${usb}/idVendor"):$(cat "${usb}/idProduct")" = "0a12:0001" ]
+  then
+    adapter="${path##*/}"
+  fi
+done
+
+printf 'The dongle is %s\n' "${adapter:-not found}"
+sudo btmgmt --index "${adapter#hci}" power on < /dev/null
+```
+
+Without the `/dev/null`, `btmgmt` can swallow the rest of a script sent over
+SSH. The commands below use `${adapter}`, so set it again in every new shell,
+and after every restart of the dongle, since the number can change. If more than
+one adapter has that USB ID, unplug the others.
+
+Backing up
+----------
+
+```sh
+umask 077
+backup="bt820-$(date +%Y%m%d-%H%M%S).psr"
+sudo bin/bccmd -d "${adapter}" psread > "${backup}"
+sudo bin/bccmd -d "${adapter}" psread | cmp - "${backup}" \
+  && chmod 400 "${backup}"
+```
+
+`psload -s 0x0001 FILE` should restore one, but that is *untested*. Without `-s`
+it only writes to temporary memory.
+
+This shows which keys differ between two backups, without their values:
+
+```sh
+diff OLD NEW | grep -oE '^[<>] &[0-9a-f]{4}'
+```
+
+Changing the mode
+-----------------
+
+**Until it loses power**, for trying HID mode before making it permanent:
+
+```sh
+sudo bin/bccmd-bootmode -d "${adapter}" bootmode 2
+sudo bin/bccmd-bootmode -d "${adapter}" warmreset
+```
+
+**Permanently**, from the next replug:
+
+```sh
+sudo bin/bccmd -d "${adapter}" psset -s 0x0001 0x3cd 2
+sudo bin/bccmd -d "${adapter}" psget -s 0x0001 0x3cd
+```
+
+Unplug the dongle and plug it back in, then check the USB ID.
+
+**To undo it**, write 0 instead of 2, which is the factory setting and gives
+Bluetooth mode. Writing it back is *untested*, but the dongle came that way.
+
+Setting up a dongle
+-------------------
+
+1. **Build the tools**, plug in the dongle, find the adapter and power it on.
+2. **Check that it can work:** `sudo bin/bccmd -d "${adapter}" buildname`. A
+   working BT820 says `gem_5hidproxy_rom_bt4.0_lbr21_1204101630_encr128`. Many
+   cheap CSR8510 dongles are clones or have a 32 kB EEPROM, and those are
+   reported to brick in HID mode. The BT820 has 64 kB. If `psget 0x3cd` fails,
+   the dongle has no HID mode.
+3. **Back up**, and compare with the factory settings as `references/keys.md`
+   describes, above all the keys that HID mode needs. Laird warns that HID mode
+   without them makes the dongle unusable, so stop if any are missing or
+   different. The tested BT820 had them all from the factory, and only `03cd`
+   had to change.
+4. **Try HID mode temporarily**, pair the keyboard and type something.
+5. **Go back to Bluetooth mode**, back up again, and make HID mode permanent.
+6. **Replug it** and type again, preferably in UEFI as well.
+
+Pairing a keyboard
+------------------
+
+With HID mode on and no pairing stored, the dongle pairs by itself with a
+keyboard that is in pairing mode, and without a passkey. The pairing is kept in
+the dongle, so it follows it to other computers.
+
+- **Only Bluetooth LE keyboards work**, and only those that accept pairing
+  without a passkey ("Just Works"). Being asked for a passkey when pairing the
+  same keyboard with a computer doesn't rule it out, because the dongle says
+  that it has no display.
+- **A keyboard with several slots** needs one for the dongle. If the slot is in
+  use, forget the keyboard on that computer and pair it with another slot. On an
+  HHKB Professional Hybrid, for example, Fn+Q starts pairing and Fn+Control+1
+  picks slot 1. Later, Fn+Control+1 alone switches to it.
+
+### Replacing the keyboard
+
+Laird's application note says that the dongle only connects to the device it
+last paired with until that pairing is cleared. Clearing it is *untested*, and
+there are two ways:
+
+1. **Laird's way**, in HID mode: send the HID feature report `06 00 00 00 00 00
+   00 00` to the dongle, for example with `HIDIOCSFEATURE` on its `/dev/hidraw*`
+   device. The first byte is probably the report ID, and the note doesn't say
+   which of the dongle's interfaces takes it. `csr-hid2hci` sends a similar
+   report, number 1, to interface 0.
+2. **Deleting the record**, in Bluetooth mode and after a backup: `sudo
+   bin/bccmd -d "${adapter}" psclr -s 0x0001 0x2b4`. This is inferred from the
+   record being stored there. Prefer the first way.
+
+Update this section once either has been tried.
+
+Troubleshooting
+---------------
+
+- **The LED**: `references/keys.md` explains its patterns and how it might be
+  turned off.
+- **Works in the OS but not in UEFI**: UEFI is *untested*. Try another USB port,
+  preferably directly on the computer, then look for firmware settings such as
+  fast boot or USB legacy support.
+- **The keyboard doesn't connect**: check that it is on the right slot, that the
+  dongle shows as `0a12:100b`, and that it isn't still paired with another
+  keyboard.
+- **`bccmd` can't connect**: the dongle is in HID mode, the adapter is powered
+  off, or the number is wrong.
+- **`bccmd` isn't in the package manager**: BlueZ dropped it in 5.56 as
+  untouched legacy code, which is why it is built from 5.55.
+- **Still in the old mode after `psset`**: it takes a replug. Writing `03cd` to
+  temporary memory and doing a warm reset has no effect.
