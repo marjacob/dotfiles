@@ -15,15 +15,19 @@ set -gx RUBYOPT "-E utf-8:utf-8"
 set -gx SVDIR {$HOME}/.local/var/service
 {{- end }}
 set -gx VISUAL {$EDITOR}
-{{- if stat "/opt/winsdk" }}
-set -gx WINSYSROOT /opt/winsdk
-{{- end }}
 {{- if eq .chezmoi.os "linux" }}
 set -gx XKB_DEFAULT_LAYOUT {{ .xkb.layout }}
 {{-   if lookPath "sway" }}
 set -gx _JAVA_AWT_WM_NONREPARENTING 1
 {{-   end }}
 {{- end }}
+
+# Prefer a local WinSDK over the system one.
+for winsysroot in /opt/winsdk {$HOME}/.local/share/winsdk
+    if test -d {$winsysroot}
+        set -gx WINSYSROOT {$winsysroot}
+    end
+end
 
 {{- if eq .chezmoi.os "darwin" }}
 

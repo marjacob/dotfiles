@@ -37,15 +37,19 @@ export RUBYOPT="-E utf-8:utf-8"
 export SVDIR="${HOME}/.local/var/service"
 {{- end }}
 export VISUAL="${EDITOR}"
-{{- if stat "/opt/winsdk" }}
-export WINSYSROOT=/opt/winsdk
-{{- end }}
 {{- if eq .chezmoi.os "linux" }}
 export XKB_DEFAULT_LAYOUT={{ .xkb.layout }}
 {{-   if lookPath "sway" }}
 export _JAVA_AWT_WM_NONREPARENTING=1
 {{-   end }}
 {{- end }}
+
+# Prefer a local WinSDK over the system one.
+for winsysroot in /opt/winsdk "${HOME}/.local/share/winsdk"; do
+  if [ -d "${winsysroot}" ]; then
+    export WINSYSROOT="${winsysroot}"
+  fi
+done
 
 {{- if eq .chezmoi.os "darwin" }}
 
