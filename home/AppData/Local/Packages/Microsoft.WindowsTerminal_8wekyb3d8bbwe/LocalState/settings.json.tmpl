@@ -4,23 +4,28 @@
   "$schema": "https://aka.ms/terminal-profiles-schema",
   "actions": [
     {
-      "command": "unbound",
-      "keys": "f11"
-    },
-    {
       "command": {
         "action": "splitPane",
         "split": "auto",
         "splitMode": "duplicate"
       },
-      "id": "User.splitPane.A6751878",
-      "keys": "alt+shift+d"
+      "id": "User.splitPane.A6751878"
     }
   ],
   "copyFormatting": "none",
   "defaultProfile": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
   "initialCols": {{ .terminal.size.x }},
   "initialRows": {{ .terminal.size.y }},
+  "keybindings": [
+    {
+      "id": null,
+      "keys": "f11"
+    },
+    {
+      "id": "User.splitPane.A6751878",
+      "keys": "alt+shift+d"
+    }
+  ],
   "profiles": {
     "defaults": {
       "cursorShape": "filledBox",
