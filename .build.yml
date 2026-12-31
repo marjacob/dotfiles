@@ -31,7 +31,9 @@ tasks:
            --public
       fi
       git remote add github "https://github.com/${GITHUB_MIRROR}.git"
-      git push --mirror github
+      git push --prune github \
+        'refs/heads/*:refs/heads/*' \
+        'refs/tags/*:refs/tags/*'
       gh repo edit "${GITHUB_MIRROR}" --default-branch "${GIT_BRANCH}"
   - github-publish: |
       gh gist view "${GIST}" --raw > "/tmp/${GIST}.txt"
