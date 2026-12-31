@@ -135,13 +135,13 @@ at meshcore.io/flasher needs the ROM's download mode.
 - **On `303a:1001`** esptool and the web flasher can reset the chip themselves,
   so updating over USB should work without buttons. That is *untested*.
 
-Linux needs the user in the **`dialout` group** for `/dev/ttyACM*`, which takes
-a new login to apply, and the web flasher needs **Chromium**, because Firefox
-lacks WebSerial.
+On Linux, `/dev/ttyACM*` takes membership of the **`dialout` group**, which
+needs a new login to apply, and the web flasher needs **Chromium**, because
+Firefox lacks WebSerial.
 
-The flasher's error disappears when the user switches back to the terminal. If
-they ask for a screenshot of it, capture the screen with `grim` every second in
-the background while they reproduce it, and delete the frames afterwards.
+The flasher's error disappears on switching back to the terminal. For a
+screenshot of it, capture the screen with `grim` every second in the background
+while the error is reproduced, and delete the frames afterwards.
 
 A node that seems dead
 ----------------------
@@ -151,6 +151,6 @@ A node that seems dead
   charger, or one kept on the warm side with a thick cable up to the node.
 - **A node on laptop power** dies when the laptop moves away, and its USB drops
   when the plug is strained.
-- **A dark screen proves nothing,** because the user may not be able to see it,
-  and a repeater may turn its display off to save power, which is *untested*.
-  Log in from the app, or ask `ver` over USB.
+- **A dark screen proves nothing,** because the screen may be out of sight, and
+  a repeater may turn its display off to save power, which is *untested*. Log in
+  from the app, or ask `ver` over USB.
