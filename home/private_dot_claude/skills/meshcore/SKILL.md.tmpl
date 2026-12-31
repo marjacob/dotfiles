@@ -49,8 +49,9 @@ done
 | `303a:0002` | `heltec_wifi_lora_32 v4 (…)` | 1.14, with its own USB stack |
 | `303a:1001` | `USB JTAG/serial debug unit` | The chip's USB, 1.19 or ROM  |
 
-Then ask the node with `console.py`, which sends one command and prints what
-comes back:
+Then ask the node with `console.py`, which sends one command to the first port
+with Espressif's vendor ID `303a` and prints what comes back. Choosing the port
+by vendor is *untested* with a node plugged in:
 
 ```sh
 python3 -I ~/.claude/skills/meshcore/references/console.py ver

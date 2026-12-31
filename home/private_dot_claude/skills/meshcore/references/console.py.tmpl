@@ -9,13 +9,22 @@ import time
 
 
 def find_port():
-    """Return the first USB serial port, since its number changes."""
-    ports = sorted(glob.glob("/dev/ttyACM*"))
+    """Return the first Espressif USB serial port, since its number changes."""
+    for port in sorted(glob.glob("/dev/ttyACM*")):
+        name = os.path.basename(port)
+        device = os.path.realpath(f"/sys/class/tty/{name}/device")
 
-    if not ports:
-        sys.exit("console.py: No /dev/ttyACM* port")
+        # The tty belongs to a USB interface, and its parent holds the vendor.
+        try:
+            with open(os.path.join(os.path.dirname(device), "idVendor")) as f:
+                vendor = f.read().strip()
+        except OSError:
+            continue
 
-    return ports[0]
+        if vendor == "303a":
+            return port
+
+    sys.exit("console.py: No Espressif /dev/ttyACM* port")
 
 
 def read_for(fd, seconds):
