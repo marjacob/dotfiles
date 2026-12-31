@@ -52,6 +52,13 @@ while [ "$#" -gt 0 ]; do
         exit 2
       fi
 
+      case "$2" in
+        '' | *[!0-9]*)
+          printf '%s: %s takes a number of seconds\n' "${0##*/}" "$1" >&2
+          exit 2
+          ;;
+      esac
+
       wait="$2"
       shift
       ;;
@@ -75,6 +82,7 @@ if [ "$#" -ne 1 ]; then
 fi
 
 readonly firmware="$1"
+readonly wait
 
 case "${firmware}" in
   *-merged.bin)
