@@ -21,8 +21,8 @@ Conventional Commits, with a capitalised imperative subject:
 type(scope): Subject
 ```
 
-- **Types**: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`,
-  `build`, `ci`, `chore`.
+- **Types**: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`,
+  `style`, `test`.
 - **Scope when one fits**: the module the change is about (`queue`, `arena`), or
   in a dotfiles repo the program being configured (`sway`, `totalcmd`). Leave it
   out when the change spans many or none: `build: Add an MSVC toolchain beside
@@ -45,8 +45,13 @@ The 50/72 rule is not negotiable:
 - The subject is at most 50 columns, type and scope included.
 - Body lines are at most 72 columns, and filled close to 72 instead of wrapped
   early at 60 or so.
-- Count before committing. A subject that will not fit gets reworded, never
-  truncated or abbreviated.
+- Measure the subject before every commit instead of judging it by eye, which
+  lets subjects of 51 to 57 columns slip through. A subject that will not fit
+  gets reworded, never truncated or abbreviated.
+
+  ```sh
+  s='fix(ssh): Run the key script after applying'; printf '%d\n' "${#s}"
+  ```
 
 ### Body
 
@@ -95,13 +100,16 @@ History
 Asking first
 ------------
 
-| Action                                                          | Rule                  |
-|-----------------------------------------------------------------|-----------------------|
-| Commit a simple, focused change that matches what was discussed | Go ahead              |
-| Commit anything else                                            | Ask                   |
-| Add a commit body                                               | Ask, showing the body |
-| Rewrite unpushed history                                        | Go ahead              |
-| Rewrite pushed history                                          | Ask                   |
-| Push, even a plain fast-forward                                 | Ask                   |
+| Action                                     | Rule                  |
+|--------------------------------------------|-----------------------|
+| Commit a focused change that was discussed | Go ahead              |
+| Commit anything else                       | Ask                   |
+| Add a commit body                          | Ask, showing the body |
+| Rewrite unpushed history                   | Go ahead              |
+| Rewrite pushed history                     | Ask                   |
+| Push, even a plain fast-forward            | Ask                   |
+
+Offer to commit at natural milestones, such as when a reviewed change is
+complete, and not after every small tweak while the user is still iterating.
 
 After a commit, say what was committed: hash, subject, and which files.
