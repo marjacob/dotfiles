@@ -1,0 +1,156 @@
+---
+name: meshcore
+description: >
+  Use for anything about MeshCore LoRa nodes, such as a Heltec V4 repeater:
+  finding out what firmware a node runs, updating it over Wi-Fi (OTA) or USB
+  without reaching its buttons, its USB console and CLI, picking the right
+  firmware file, the meshcore.io web flasher and esptool on Linux, and a node
+  that seems dead.
+---
+
+MeshCore nodes
+==============
+
+MeshCore is LoRa mesh firmware. A **repeater** only forwards packets and is run
+from its CLI, while a **companion** pairs with the phone app. These notes come
+from updating a Heltec V4 repeater, mounted out of reach, from MeshCore 1.14 to
+1.19 without touching its buttons.
+
+Everything here was tested unless it says *untested*. Say which it is when you
+suggest something, and don't work out again what is recorded here. The scripts
+are in `~/.claude/skills/meshcore/references/`.
+
+Rules
+-----
+
+- **Assume the buttons can't be reached.** Nodes hang on walls and masts, so
+  prefer what works from a distance, and ask before suggesting a trip.
+- **A repeater going down cuts the mesh for everyone near it,** so getting it
+  running again comes before any update.
+- **Never write a node's name, ID or location into a published file.** The OTA
+  page shows the node's name, which often says where it is.
+
+Telling what runs on it
+-----------------------
+
+Look at the USB ID, because the port number (`/dev/ttyACM0`, `ttyACM2`, …)
+changes between plugs:
+
+```sh
+for d in /sys/bus/usb/devices/*; do
+  if [ "$(cat "${d}/idVendor" 2> /dev/null)" = 303a ]; then
+    printf '%s %s\n' "$(cat "${d}/idProduct")" "$(cat "${d}/product")"
+  fi
+done
+```
+
+| USB ID      | Product name                 | Means                        |
+|:------------|:-----------------------------|:-----------------------------|
+| `303a:0002` | `heltec_wifi_lora_32 v4 (…)` | 1.14, with its own USB stack |
+| `303a:1001` | `USB JTAG/serial debug unit` | The chip's USB, 1.19 or ROM  |
+
+Then ask the node with `console.py`, which sends one command and prints what
+comes back:
+
+```sh
+python3 -I ~/.claude/skills/meshcore/references/console.py ver
+```
+
+A 1.19 repeater prints its ID when the port opens, and it answers `ver` with
+`v1.19.0-a292187 (Build: 03-Dec-2026)`. The 1.14 repeater never answered on USB,
+but it still ran the commands it was sent.
+
+Updating over Wi-Fi
+-------------------
+
+This needs no buttons, and the old firmware keeps running if the upload breaks,
+because OTA writes to the other partition and only switches to it once the MD5
+checks out. It works on ESP32 repeaters and room servers, while there is no
+documented way on an ESP32 companion.
+
+1. **Get the firmware** from the newest repeater release on GitHub:
+
+   ```sh
+   api="https://api.github.com/repos/meshcore-dev/MeshCore/releases"
+   tag="$(curl -s "${api}?per_page=50" | jq -r \
+     '[.[] | select(.tag_name | startswith("repeater-"))][0].tag_name')"
+   curl -s "${api}/tags/${tag}" | jq -r '.assets[]
+     | select(.name | startswith("heltec_v4_repeater-"))
+     | select(.name | endswith("-merged.bin") | not)
+     | .digest, .browser_download_url'
+   ```
+
+   The plain `heltec_v4_repeater-…` build fits a Heltec V4.3 with OLED, while
+   the `r8`, `tft` and `expansionkit` builds are for other variants. Check the
+   download against the `sha256:` digest. Never send a `-merged.bin` over OTA,
+   since it holds the bootloader as well and is meant for USB.
+
+2. **Start the upload script** in the background, where it waits for up to 20
+   minutes for the node's network:
+
+   ```sh
+   sh ~/.claude/skills/meshcore/references/ota.sh FIRMWARE.bin
+   ```
+
+   Joining the open `MeshCore-OTA` network takes the laptop off the internet
+   for a minute, so Claude is offline too. The script goes back to the old
+   network by itself, and needs nothing from outside. It is the script that did
+   the update, but its options and signal traps are *untested*.
+
+3. **Send `start ota`** to the repeater, which then answers with the address
+   `Started: http://192.168.4.1/update` and keeps the network open until it
+   reboots. There are two ways:
+   - **Over USB**, while the node is plugged into the laptop. This worked on
+     1.14 although the node never answered:
+
+     ```sh
+     python3 -I ~/.claude/skills/meshcore/references/console.py "start ota"
+     ```
+
+   - **From the phone app** through a companion radio, by logging in to the
+     repeater as admin and entering `start ota` in its Command Line. Then the
+     node stays on its own power, as long as the laptop is within Wi-Fi range.
+     This is how MeshCore documents it, and it is *untested* here.
+
+4. **Check** with `ver`, over USB or from the app. The node reboots as soon as
+   it has the file, so the upload often ends without a reply, and the node took
+   about half a minute to come back on USB.
+
+The upload is a `POST /update` with a form field `MD5` that comes before the
+file field `firmware`, whose file name must not be `filesystem`. This is how the
+AsyncElegantOTA that MeshCore bundles in `arch/esp32/AsyncElegantOTA` works.
+
+Flashing over USB
+-----------------
+
+Flashing over USB with esptool (`sudo xbps-install esptool`) or the web flasher
+at meshcore.io/flasher needs the ROM's download mode.
+
+- **On `303a:0002`** the flasher can't get there, and it fails with the error
+  `Failed to execute 'setSignals' on 'SerialPort': Failed to set control signals`,
+  because the firmware rejects DTR and RTS with `Errno 71, Protocol error`. It
+  ignores the 1200-baud reset (`stty -F PORT 1200`) too. Only the buttons work
+  then, by holding BOOT, tapping RST and releasing BOOT, so update over Wi-Fi
+  instead.
+- **On `303a:1001`** esptool and the web flasher can reset the chip themselves,
+  so updating over USB should work without buttons. That is *untested*.
+
+Linux needs the user in the **`dialout` group** for `/dev/ttyACM*`, which takes
+a new login to apply, and the web flasher needs **Chromium**, because Firefox
+lacks WebSerial.
+
+The flasher's error disappears when the user switches back to the terminal. If
+they ask for a screenshot of it, capture the screen with `grim` every second in
+the background while they reproduce it, and delete the frames afterwards.
+
+A node that seems dead
+----------------------
+
+- **Check the power first.** A cheap charger in an ice-cold loft didn't start
+  again after being unplugged, but did once it was warmed up. Suggest a quality
+  charger, or one kept on the warm side with a thick cable up to the node.
+- **A node on laptop power** dies when the laptop moves away, and its USB drops
+  when the plug is strained.
+- **A dark screen proves nothing,** because the user may not be able to see it,
+  and a repeater may turn its display off to save power, which is *untested*.
+  Log in from the app, or ask `ver` over USB.

@@ -1,0 +1,128 @@
+#!/bin/sh
+
+# Update a MeshCore ESP32 node over its OTA Wi-Fi network.
+
+set -o errexit
+set -o nounset
+
+readonly address="192.168.4.1"
+readonly ssid="MeshCore-OTA"
+
+# Print usage information.
+usage() {
+  cat << EOF
+Usage: ${0##*/} [options] FIRMWARE
+
+Wait for the ${ssid} network, join it and upload FIRMWARE, the .bin
+that is not merged. Afterwards the laptop goes back to the Wi-Fi it was on.
+
+Options:
+  -h, --help          Print this help and exit.
+  -w, --wait SECONDS  How long to wait for the network (default: 1200).
+EOF
+}
+
+# Print a message with the time in front.
+# $@: The message.
+say() {
+  printf '%s %s\n' "$(date +%T)" "$*"
+}
+
+# Forget the OTA network and go back to the one from before.
+restore() {
+  nmcli connection delete "${ssid}" > /dev/null 2>&1 || true
+
+  if [ -n "${home}" ]; then
+    nmcli connection up "${home}" > /dev/null 2>&1 || true
+    say "Back on ${home}"
+  fi
+}
+
+wait=1200
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -w | --wait)
+      if [ "$#" -lt 2 ]; then
+        printf '%s: Missing a value for %s\n' "${0##*/}" "$1" >&2
+        exit 2
+      fi
+
+      wait="$2"
+      shift
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      printf '%s: Unknown option %s\n' "${0##*/}" "$1" >&2
+      exit 2
+      ;;
+    *) break ;;
+  esac
+
+  shift
+done
+
+if [ "$#" -ne 1 ]; then
+  usage >&2
+  exit 2
+fi
+
+readonly firmware="$1"
+
+case "${firmware}" in
+  *-merged.bin)
+    printf '%s: OTA takes the .bin that is not merged\n' "${0##*/}" >&2
+    exit 2
+    ;;
+esac
+
+md5="$(md5sum -- "${firmware}" | cut -d ' ' -f 1)"
+home="$(nmcli -t -f NAME,TYPE connection show --active \
+  | grep ':802-11-wireless$' | cut -d : -f 1 | head -n 1)" || true
+readonly home md5
+
+say "Waiting for ${ssid}"
+found=""
+started="$(date +%s)"
+
+while [ "$(($(date +%s) - started))" -lt "${wait}" ]; do
+  if nmcli -t -f SSID device wifi list --rescan yes 2> /dev/null \
+    | grep -qx "${ssid}"; then
+    found=yes
+    break
+  fi
+
+  sleep 5
+done
+
+if [ -z "${found}" ]; then
+  say "${ssid} never appeared"
+  exit 1
+fi
+
+trap restore EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+nmcli device wifi connect "${ssid}" > /dev/null
+sleep 2
+
+say "Node: $(curl -sS --max-time 10 "http://${address}/update/identity")"
+say "Uploading ${firmware##*/}"
+
+# The node reboots as soon as it has checked the MD5, often before replying.
+if result="$(curl -sS --max-time 120 \
+  -F "MD5=${md5}" \
+  -F "firmware=@${firmware};filename=firmware" \
+  "http://${address}/update")"; then
+  say "Reply: ${result}"
+else
+  say "No reply, which is normal if the node rebooted. Check with ver."
+fi

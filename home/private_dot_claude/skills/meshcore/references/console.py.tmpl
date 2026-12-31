@@ -1,0 +1,58 @@
+"""Send one command to a MeshCore node's USB console and print the reply."""
+
+import glob
+import os
+import select
+import sys
+import termios
+import time
+
+
+def find_port():
+    """Return the first USB serial port, since its number changes."""
+    ports = sorted(glob.glob("/dev/ttyACM*"))
+
+    if not ports:
+        sys.exit("console.py: No /dev/ttyACM* port")
+
+    return ports[0]
+
+
+def read_for(fd, seconds):
+    """Collect whatever the node sends within the given time."""
+    end = time.time() + seconds
+    out = b""
+
+    while time.time() < end:
+        ready, _, _ = select.select([fd], [], [], 0.2)
+
+        if ready:
+            try:
+                out += os.read(fd, 4096)
+            except BlockingIOError:
+                pass
+
+    return out
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit("Usage: console.py COMMAND [PORT]")
+
+    command = sys.argv[1]
+    port = sys.argv[2] if len(sys.argv) > 2 else find_port()
+
+    # Older firmware rejects DTR and RTS, so the port is opened without them.
+    fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    attributes = termios.tcgetattr(fd)
+    attributes[3] &= ~(termios.ICANON | termios.ECHO)
+    attributes[4] = attributes[5] = termios.B115200
+    termios.tcsetattr(fd, termios.TCSANOW, attributes)
+
+    read_for(fd, 0.5)
+    os.write(fd, b"\r" + command.encode() + b"\r")
+    print(read_for(fd, 2).decode(errors="replace").strip())
+    os.close(fd)
+
+
+main()
