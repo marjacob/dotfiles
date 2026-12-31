@@ -6,19 +6,19 @@ indent_style = tab
 insert_final_newline = true
 max_line_length = 80
 
-[*.{fish,py}]
+[*.{fish,py}{.tmpl,}]
 indent_size = 4
 indent_style = space
 
-[*.{json,yaml,yml}]
+[*.{json,yaml,yml}{.tmpl,}]
 indent_size = 2
 indent_style = space
 
-[*.{md,md.tmpl}]
+[*.md{.tmpl,}]
 indent_size = 2
 indent_style = space
 
-[{*.sh,*.sh.tmpl,dot_{bash_profile,bashrc,profile,zshrc}.tmpl,executable_*}]
+[{*.sh{.tmpl,},dot_{bash_profile,bashrc,profile,zshrc}.tmpl,executable_*}]
 binary_next_line = true
 indent_size = 2
 indent_style = space
