@@ -43,18 +43,27 @@ attributes as prefixes and suffixes:
 | `executable_`                | Executable                              |
 | `empty_`                     | Kept even when empty                    |
 | `.tmpl`                      | A Go template, rendered on apply        |
-| `run_once_`, `run_onchange_` | A script, under `.chezmoiscripts/<os>/` |
+| `run_once_`, `run_onchange_` | A script, in `.chezmoiscripts/`         |
 
-- **Template data** comes from `~/.config/chezmoi/chezmoi.yaml`, which `chezmoi
-  init` renders from `home/.chezmoi.yaml.tmpl` (`.font`, `.git`, …), plus
-  chezmoi's own `.chezmoi.os`, `.chezmoi.username` and so on.
+- **Template data** comes from two places. `home/.chezmoidata.yaml` holds the
+  values that never vary (`.git`, `.terminal`, …), which take effect on the next
+  apply. `home/.chezmoi.yaml.tmpl` computes the values that differ per machine
+  (`.font`, `.idle`), which `chezmoi init` saves in the config, so changing one
+  needs `chezmoi init` on every machine. chezmoi adds `.chezmoi.os`,
+  `.chezmoi.username` and so on.
+- **Scripts** live in `.chezmoiscripts/`, and `home/.chezmoiignore.tmpl` decides
+  which systems run them. `after_` and `before_` need their underscore, since
+  `run_once_after-name` is a plain script named `after-name` that runs before
+  the files are applied.
 - **Shared files** live in `home/.chezmoitemplates/`. Each target is then a
   short `.tmpl` that includes one, so a program configured in `~/.config/…` on
   one system and `AppData/…` on another shares a single file: `{{- template
   "vimrc" . -}}`. Edit the shared file, not a copy.
 - **Every directory carries a `.chezmoiignore.tmpl`,** usually empty, so a
   condition about what a system gets can be added where it belongs. A new
-  directory gets one too.
+  directory gets one too. The exceptions: `.chezmoiscripts/`, where chezmoi
+  refuses one, and folders outside `home/` such as `.zed/`, which chezmoi never
+  reads and which keep an empty `.gitignore` instead.
 - **Every file ends in `.tmpl`,** even without template code, so a condition can
   be added later without a rename. The exceptions: `.chezmoidata.yaml`, the
   shared files in `.chezmoitemplates/`, `empty_` files, and a file whose content
@@ -125,6 +134,14 @@ changed since the last apply, and the second whether applying will change it.
   to the user and ask whether to bring it into the source instead.
 - **Anything you did not expect** in the paths you changed is a reason to stop
   and ask.
+
+On another machine over ssh, run chezmoi in a login shell. A plain ssh command
+may get another umask and PATH, so chezmoi wants to change the mode of every
+file and renders templates that look up programs differently:
+
+```sh
+ssh host "sh -lc 'chezmoi status'"
+```
 
 chezmoi init
 ------------
