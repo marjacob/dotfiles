@@ -14,22 +14,23 @@ tasks:
       branch=${GIT_REF#refs/heads/}
 
       if [ "${branch}" = "master" ]; then
-        echo "GIT_BRANCH=${branch}" >> ~/.buildenv
+        printf 'GIT_BRANCH=%s\n' "${branch}" >> ~/.buildenv
       else
         complete-build
       fi
-
   - github-login: |
       gh auth login --with-token < "${SECRET}"
       rm -fv "${SECRET}"
   - github-mirror: |
       cd dotfiles
       gh auth setup-git
-      if ! gh repo view "${GITHUB_MIRROR}" >/dev/null 2>&1; then
+
+      if ! gh repo view "${GITHUB_MIRROR}" > /dev/null 2>&1; then
         gh repo create "${GITHUB_MIRROR}" \
-           --description "Mirror of https://git.sr.ht/~mrj/dotfiles" \
-           --public
+          --description "Mirror of https://git.sr.ht/~mrj/dotfiles" \
+          --public
       fi
+
       git remote add github "https://github.com/${GITHUB_MIRROR}.git"
       git push --prune github \
         'refs/heads/*:refs/heads/*' \
@@ -37,11 +38,13 @@ tasks:
       gh repo edit "${GITHUB_MIRROR}" --default-branch "${GIT_BRANCH}"
   - github-publish: |
       gh gist view "${GIST}" --raw > "/tmp/${GIST}.txt"
+
       if ! diff "/tmp/${GIST}.txt" "${BAKE}" > "/tmp/${GIST}.diff"; then
         bat --color always \
-            --decorations always \
-            --paging never \
-            "/tmp/${GIST}.diff"
+          --decorations always \
+          --paging never \
+          "/tmp/${GIST}.diff"
         gh gist edit "${GIST}" --filename bake "${BAKE}"
       fi
+
       rm -fv "/tmp/${GIST}.diff" "/tmp/${GIST}.txt"
