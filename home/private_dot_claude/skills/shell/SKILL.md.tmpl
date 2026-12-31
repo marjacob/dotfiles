@@ -107,9 +107,9 @@ Control flow
 ------------
 
 - **Plain `if` blocks carry the logic.** Split a condition joined with `&&` into
-  nested `if` blocks or an early `continue` or `return`, and write `if !
-  command; then …; fi` instead of `command || action`. A short test on one line,
-  such as `[[ -e $1 || -L $1 ]]`, is fine.
+  nested `if` blocks or an early `continue` or `return`, and write
+  `if ! command; then …; fi` instead of `command || action`. A short test on one
+  line, such as `[[ -e $1 || -L $1 ]]`, is fine.
 
   ```sh
   if [ -n "${parent}" ]; then
@@ -155,11 +155,16 @@ A script without options needs none of this.
 Patterns
 --------
 
-- **Temporary files** are made with `mktemp` and removed by a trap:
+- **Temporary files** are made with `mktemp` and removed by an `EXIT` trap. dash
+  skips that trap when a signal ends the script, so each signal gets a trap that
+  exits with 128 plus its number, which runs the `EXIT` trap in every shell:
 
   ```sh
   if work="$(mktemp -d "${TMPDIR:-/tmp}/m4b.XXXXXX")"; then
     trap 'rm -rf -- "${work}"' EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
   else
     exit 1
   fi
@@ -290,7 +295,7 @@ fi
 for image in "$@"; do
   output="$(thumbnail_path "${image}")"
 
-  # An existing thumbnail is kept; delete it to make a new one.
+  # Keep an existing thumbnail so that deleting it makes a new one.
   if [ -e "${output}" ]; then
     continue
   fi
