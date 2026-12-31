@@ -6,6 +6,7 @@ README.md
 .bash_profile
 .bashrc
 .cargo
+.chezmoiscripts/ssh-keygen.sh
 .config/
 .go
 .local/
@@ -21,7 +22,6 @@ Library/
 {{- end }}
 
 {{- if ne .chezmoi.os "linux" }}
-.chezmoiscripts/linux/**
 .hushlogin
 .local/bin/keepass
 .local/bin/tcmd
