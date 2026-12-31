@@ -1,5 +1,18 @@
+editor:
+  size:
+    x: 88
+    y: 29
+git:
+  mail: marjacob@users.noreply.github.com
+  user: marjacob
+terminal:
+  size:
+    x: 132
+    y: 43
 totalcmd:
   crossover:
     bottle: Total Commander
   wine:
     prefix: .local/share/wineprefixes/totalcmd
+xkb:
+  layout: en_NO

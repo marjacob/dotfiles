@@ -7,23 +7,10 @@
 {{- end -}}
 
 data:
-  editor:
-    size:
-      x: 88
-      y: 29
   font:
     name: {{ $font.name }}
     size: {{ $font.size }}
-  git:
-    mail: marjacob@users.noreply.github.com
-    user: marjacob
-  terminal:
-    size:
-      x: 132
-      y: 43
 {{- if eq .chezmoi.os "linux" }}
   idle:
     lock: {{ $idleLock }}
-  xkb:
-    layout: en_NO
 {{- end }}
