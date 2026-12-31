@@ -1,11 +1,8 @@
-[tool.black]
+[tool.ruff]
 line-length = 80
 
-[tool.isort]
-force_grid_wrap = 0
-include_trailing_comma = true
-line_length = 80
-lines_between_types = 1
-multi_line_output = 3
-profile = "black"
-use_parentheses = true
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.lint.isort]
+lines-between-types = 1
