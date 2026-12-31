@@ -1,6 +1,6 @@
 {{- $font := includeTemplate "font" . | fromJson -}}
 
-{{/* Desktops lock after an hour by default. */}}
+{{- /* Desktops lock after an hour and laptops after five minutes. */ -}}
 {{- $idleLock := 300 -}}
 {{- if not (glob "/sys/class/power_supply/BAT*") -}}
 {{-   $idleLock = 3600 -}}
