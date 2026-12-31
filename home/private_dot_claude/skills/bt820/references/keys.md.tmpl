@@ -100,6 +100,15 @@ since Ezurio describes it for Bluetooth mode. To try it, back up, load the new
 `0299` into `psram`, start HID mode without a replug and type. A replug undoes
 it. Only write it to `psi` when that has worked.
 
+Ezurio's note "WLAN Coexistence Schemes and LED Indication" (v2.0, section 4)
+also requires `025d` to be `0000`, which it is from the factory, coexistence
+(`2480`) to be disabled, and `0209` not to drive any pins. The last two aren't
+stored on the tested dongle, and their defaults haven't been read.
+
+`01fa` (`PSKEY_MKT_TASK_ACTIVE`, "flashing lights" in BlueSuite) isn't the way
+to do it. It was made for CSR's development boards, and it drives pins that may
+have other uses here.
+
 **Leave the keys that assign pins alone.** Ezurio warns that a wrong pin or an
 unsupported coexistence scheme (`2480` to `2485`) can make the module unusable.
 Tape is the safe answer.
