@@ -57,8 +57,8 @@ attributes as prefixes and suffixes:
   the files are applied.
 - **Shared files** live in `home/.chezmoitemplates/`. Each target is then a
   short `.tmpl` that includes one, so a program configured in `~/.config/…` on
-  one system and `AppData/…` on another shares a single file: `{{- template
-  "vimrc" . -}}`. Edit the shared file, not a copy.
+  one system and `AppData/…` on another shares a single file with a line such as
+  `{{- template "vimrc" . -}}`. Edit the shared file, not a copy.
 - **Every directory carries a `.chezmoiignore.tmpl`,** usually empty, so a
   condition about what a system gets can be added where it belongs. A new
   directory gets one too. The exceptions: `.chezmoiscripts/`, where chezmoi

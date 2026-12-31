@@ -184,14 +184,14 @@ Laird's application note says that the dongle only connects to the device it
 last paired with until that pairing is cleared. Clearing it is *untested*, and
 there are two ways:
 
-1. **Laird's way**, in HID mode: send the HID feature report `06 00 00 00 00 00
-   00 00` to the dongle, for example with `HIDIOCSFEATURE` on its `/dev/hidraw*`
-   device. The first byte is probably the report ID, and the note doesn't say
-   which of the dongle's interfaces takes it. `csr-hid2hci` sends a similar
-   report, number 1, to interface 0.
-2. **Deleting the record**, in Bluetooth mode and after a backup: `sudo
-   bin/bccmd -d "${adapter}" psclr -s 0x0001 0x2b4`. This is inferred from the
-   record being stored there. Prefer the first way.
+1. **Laird's way**, which needs HID mode, is to send the dongle the HID feature
+   report `06 00 00 00 00 00 00 00`, for example with `HIDIOCSFEATURE` on its
+   `/dev/hidraw*` device. The first byte is probably the report ID, and the note
+   doesn't say which of the dongle's interfaces takes it. `csr-hid2hci` sends a
+   similar report, number 1, to interface 0.
+2. **Deleting the record**, which needs Bluetooth mode and a backup first, is
+   done with `sudo bin/bccmd -d "${adapter}" psclr -s 0x0001 0x2b4`. That is
+   inferred from where the record is stored. Prefer the first way.
 
 Update this section once either has been tried.
 

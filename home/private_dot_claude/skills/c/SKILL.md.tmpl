@@ -107,8 +107,8 @@ Header layout
 Top to bottom, each group separated by a blank line:
 
 1. `#pragma once`
-2. System headers, with `<windows.h>` first and platform headers inside `#ifdef
-   _WIN32` / `#else` blocks.
+2. System headers, with `<windows.h>` first and the platform-specific headers
+   kept inside `#ifdef _WIN32` / `#else` blocks.
 3. Project headers (`"arena.h"`).
 4. Standard C headers (`<stdbool.h>`, `<stddef.h>`, …).
 5. Macros, each guarded with `#ifndef`.
@@ -191,11 +191,11 @@ queue_close(&queue); /* safe whatever happened */
 -------
 
 - `const` on every local assigned once, declared at the point of first use.
-- `const` on value and pointer parameters in **definitions**: `char *const
-  buffer, const size_t capacity`. Prototypes leave it out, since it is not part
-  of the interface.
-- Storage class, then qualifiers, then type: `static const int`, never `const
-  static int`.
+- `const` on value and pointer parameters in **definitions**, which reads like
+  `char *const buffer, const size_t capacity`. Prototypes leave it out, since it
+  is not part of the interface.
+- Storage class, then qualifiers, then type, as in `static const int` and never
+  `const static int`.
 
 Comparisons
 -----------

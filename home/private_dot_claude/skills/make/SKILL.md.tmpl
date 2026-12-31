@@ -108,9 +108,9 @@ include $(modules)
 Platform
 --------
 
-- **The platform comes from the compiler,** never from the host. Ask `$(CC)
-  -dumpmachine` for the target triple and map it to a platform name. A cross
-  build then configures itself from `CC` alone.
+- **The platform comes from the compiler,** never from the host system. Ask the
+  compiler for its target triple with `$(CC) -dumpmachine`, and map the triple
+  to a platform name. A cross build then configures itself from `CC` alone.
 
 ```make
 ifndef __PLATFORM_MK__
@@ -472,8 +472,8 @@ Cross-compiling to Windows
 --------------------------
 
 Windows programs are built with LLVM's clang and lld against the native WinSDK,
-the way Visual Studio lays it out: `VC/Tools/MSVC/<version>` beside `Windows
-Kits/10`. `WINSYSROOT` points at it. When it isn't set, the first of
+laid out the way Visual Studio does it, with `VC/Tools/MSVC/<version>` next to
+`Windows Kits/10`. `WINSYSROOT` points at it. When it isn't set, the first of
 `~/.local/share/winsdk` and `/opt/winsdk` that exists is used, and make stops
 when there is none. `cl.exe` is not used.
 

@@ -72,8 +72,8 @@ Variables
   to provide or change (`FFMPEG`, `OUTPUT`, `BITRATE`), and standard ones
   (`HOME`, `TMPDIR`, `XDG_CONFIG_HOME`). Everything the script defines for
   itself is lower case, constants included.
-- **Constants**: `readonly` in sh, `declare -r` in bash (`readonly
-  list="${work}/concat.txt"`).
+- **Constants**: `readonly` in sh, `declare -r` in bash, such as the constant
+  `readonly list="${work}/concat.txt"`.
 - **In bash, declare what a variable is** when it matters: `declare -a` for an
   array, `declare -A` for an associative array, `declare -i` for an integer.
   Inside a function, `declare` also makes the variable local.
