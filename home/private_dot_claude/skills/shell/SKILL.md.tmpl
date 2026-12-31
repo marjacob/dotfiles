@@ -107,7 +107,7 @@ Control flow
 ------------
 
 - **Plain `if` blocks carry the logic.** Split a condition joined with `&&` into
-  nested `if` blocks or an early `continue` or `return`, and write
+  nested `if` blocks, or into an early `continue` or `return`, and always write
   `if ! command; then …; fi` instead of `command || action`. A short test on one
   line, such as `[[ -e $1 || -L $1 ]]`, is fine.
 
