@@ -109,6 +109,7 @@ if [ "${git_version_build}" -gt 0 ] || [ -n "${git_dirty}" ]; then
 fi
 
 # Export the preamble so that $(value PREAMBLE) can be useful for debugging.
+# Example: bake --eval '$(info $(value PREAMBLE))'
 export PREAMBLE="\
 .DELETE_ON_ERROR:
 .SUFFIXES:
